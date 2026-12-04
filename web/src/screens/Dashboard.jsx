@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { get, post, ApiError } from '@legacy/api.js';
 import { fmtDate, shortSha, PIPELINE, isActive } from '@legacy/util.js';
 import { go } from '../router.js';
@@ -17,10 +17,16 @@ export default function Dashboard() {
     try { const a = await post('/api/v1/analyses', { url: url.trim() }); go(`/a/${a.analysis_id}`); } catch (x) { setErr(x instanceof ApiError ? x : new ApiError(0, null)); setBusy(false); }
   };
   const items = list.data?.items || [];
+  const [find, setFind] = useState('');
+  const running = items.some((a) => isActive(a.status));
+  useEffect(() => {  // keep unfinished analyses honest: refresh while anything is still running
+    if (!running) return undefined; const t = setTimeout(list.reload, 3000); return () => clearTimeout(t);
+  }, [running, list.data, list.reload]);
+  const shown = items.filter((a) => a.repository.full_name.toLowerCase().includes(find.trim().toLowerCase()));
   return (
     <div className="page stack-lg">
-      <section className="hero">
-        <div className="eyebrow">Codebase intelligence · Python / FastAPI</div>
+      <section className="hero home">
+        <div className="eyebrow">Codebase intelligence</div>
         <h1>Point it at a repo. <span>Get the map, with receipts.</span></h1>
         <p>An architecture map, engineering-readiness findings, change impact and cited Q&A, pinned to one commit and built by static analysis.</p>
         <form className="cmdbar" onSubmit={submit} noValidate>
@@ -31,10 +37,11 @@ export default function Dashboard() {
         {err ? <ErrorBox error={err} /> : null}
       </section>
       <section className="stack">
-        <h2>Your analyses</h2>
-        {list.loading ? <Skeleton h={140} /> : list.error ? <ErrorBox error={list.error} retry={list.reload} /> : !items.length ? <Card className="empty"><h3>Nothing analysed yet</h3><p className="small">Paste a public repository above to start.</p></Card> : (
+        <div className="row spread"><h2>Your analyses</h2>{items.length > 5 ? <input type="search" placeholder="Find a repository…" aria-label="Find a repository" value={find} maxLength={100} onChange={(e) => setFind(e.target.value)} style={{ maxWidth: 280 }} /> : null}</div>
+        {list.loading && !list.data ? <Skeleton h={140} /> : list.error ? <ErrorBox error={list.error} retry={list.reload} /> : !items.length ? <Card className="empty stack"><h3>Nothing analysed yet</h3><p className="small">Paste a public repository above, or try an example to see what you get.</p><div><button className="btn" type="button" onClick={() => setUrl('https://github.com/fastapi/full-stack-fastapi-template')}>Use an example repository</button></div></Card> : (
           <div className="repo-grid">
-            {items.map((a) => (
+            {!shown.length ? <p className="small muted">No repository matches “{find}”.</p> : null}
+            {shown.map((a) => (
               <a key={a.analysis_id} className="repo-card" href={`#/a/${a.analysis_id}`}>
                 <div className="row spread"><StatusBadge status={a.status} />{a.summary.partial ? <span className="small muted">partial</span> : null}</div>
                 <div className="name">{a.repository.full_name}</div>

@@ -31,6 +31,20 @@ class ResetPasswordBody(_Strict):
     password: str = Field(min_length=1, max_length=256)
 
 
+class PasswordBody(_Strict):
+    password: str = Field(min_length=1, max_length=256)
+
+
+class ChangePasswordBody(_Strict):
+    current_password: str = Field(min_length=1, max_length=256)
+    new_password: str = Field(min_length=1, max_length=256)
+
+
+class DeleteAccountBody(_Strict):
+    password: str = Field(min_length=1, max_length=256)
+    confirm: str = Field(min_length=1, max_length=20)
+
+
 class MfaLoginBody(_Strict):
     mfa_token: str = Field(min_length=10, max_length=200)
     code: str = Field(min_length=6, max_length=20)

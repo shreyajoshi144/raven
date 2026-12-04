@@ -28,6 +28,7 @@ Each requirement is traced to where it is implemented, the tests that prove it a
 | FR-14 | Caching | `services/qa.py`, `services/embeddings.py` | `test_cache.py` | Partial: tested with fakes; never held a live answer |
 | FR-15 | Monitoring | `core/metrics.py`, `api/routes_admin.py`, `api/routes_internal.py` | `test_monitoring.py` | Verified |
 | FR-16 | Commit-aware and incremental analysis | `services/incremental.py` | `test_sprint1.py` | Verified |
+| FR-18 | Understand any file and the project | `services/explain.py`, `services/project_guide.py`, `services/file_ai.py`; `web/src/components/FileGuide.jsx`, `web/src/components/ProjectGuide.jsx` | `test_explain.py` | Verified (AI walk-through tested with fakes only) |
 | FR-17 | Usage and cost accounting | `services/quotas.py`, `api/routes_pr.py` (`/usage`) | `test_admin_quotas.py`, `test_llm_fallback.py` | Verified (unit level) |
 
 ## Non-functional requirements
@@ -42,7 +43,7 @@ Each requirement is traced to where it is implemented, the tests that prove it a
 | NFR-07 | Operability | `api/routes_health.py`, `core/logging.py`, `infra/`, admin console | `test_monitoring.py`; local stack health | Verified locally |
 | NFR-08 | Portability | `docker-compose.yml`, `infra/Dockerfile` | From-scratch build 2026-11-25 | Verified |
 | NFR-09 | Privacy | `services/jobs.py` (`get_owned_job`), delete cascades | `test_sprint1.py` (11 endpoints × other user → 404), `test_lifecycle.py` | Verified |
-| NFR-10 | Maintainability | `migrations/`, `scripts/check_docs.py`, `.github/workflows/ci.yml` | `test_recovery_migrations.py` (downgrade/upgrade), lint, documentation check | Partial: CI run not yet green |
+| NFR-10 | Maintainability | `migrations/`, `scripts/check_docs.py`, `.github/workflows/ci.yml` | `test_recovery_migrations.py` (downgrade/upgrade), lint, documentation check | Verified |
 
 ## Coverage summary
-All 17 functional and all 10 non-functional requirements have an implementation and tests; none is unimplemented. **Fully verified:** 13 functional (all except FR-05, FR-08, FR-11, FR-14) and 7 non-functional (NFR-01, 02, 03, 05, 07, 08, 09). **Partial:** FR-05, FR-08, FR-11, FR-14, NFR-04, NFR-06 and NFR-10, for the reasons in the status column.
+All 18 functional and all 10 non-functional requirements have an implementation and tests; none is unimplemented. **Fully verified:** 14 functional (all except FR-05, FR-08, FR-11, FR-14) and 8 non-functional (all except NFR-04, NFR-06). **Partial:** FR-05, FR-08, FR-11, FR-14, NFR-04 and NFR-06, for the reasons in the status column.

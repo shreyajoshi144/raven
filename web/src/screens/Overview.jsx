@@ -4,6 +4,7 @@ import { createFlow } from '@legacy/flow.js';
 import { fmtDate, shortSha, isActive } from '@legacy/util.js';
 import { go } from '../router.js';
 import { Card, Badge, Spinner, reasonText } from '../components/ui.jsx';
+import ProjectGuide from '../components/ProjectGuide.jsx';
 
 function Glance({ id }) {
   const ref = useRef(null);
@@ -22,6 +23,8 @@ export default function Overview({ a }) {
   const stats = [[inv?.python_analyzed ?? 0, 'Python files'], [g.route_count || 0, 'Routes'], [nt.model || 0, 'Data models'], [nt.external_dependency || 0, 'Packages'], [g.edge_count || 0, 'Connections'], [a.summary.parse?.failed ?? 0, 'Parse failures']];
   const eps = (a.summary.entry_points || []).slice(0, 6);
   return (
+    <div className="stack-lg">
+    {a.graph_complete ? <ProjectGuide id={id} /> : null}
     <div className="bento">
       <Card className="w12"><div className="stats">{stats.map(([n, l]) => <div className="stat" key={l}><b>{n}</b><span>{l}</span></div>)}</div></Card>
       <Card className="w8 stack"><div className="row spread"><h2>Architecture at a glance</h2><a className="btn sm" href={`#/a/${id}/map`}>Open the map →</a></div>{a.graph_complete ? <Glance id={id} /> : null}</Card>
@@ -35,9 +38,9 @@ export default function Overview({ a }) {
         {a.summary.partial ? <div className="banner warn small"><strong>Incomplete: </strong>{(a.summary.partial_reasons || []).join('; ') || 'some files were not analysed'}</div> : <p className="small"><Badge kind="ok">complete</Badge> every eligible file was analysed.</p>}
         {Object.keys(inv.excluded_by_reason || {}).length ? <><p className="small muted">Not analysed, by reason:</p><ul className="list-reset small">{Object.entries(inv.excluded_by_reason).map(([k, v]) => <li key={k}><b>{v}</b> · {reasonText(k)}</li>)}</ul><a className="btn sm" href={`#/a/${id}/files?kind=skipped`}>List skipped files →</a></> : null}
         {inv.redacted_files ? <p className="small"><Badge kind="warn">redacted</Badge> {inv.redacted_files} file(s) had secret-like text redacted before storage.</p> : null}</Card> : null}
-      {eps.length ? <Card className="w4 stack"><h2>Entry points</h2><ul className="list-reset small stack">{eps.map((e) => <li key={e.path + e.line}><button className="linklike mono" type="button" onClick={() => go(`/a/${id}/files`, { path: e.path, line: e.line })}>{e.path}:{e.line}</button><div className="muted">{e.reason.replaceAll('`', '')}</div></li>)}</ul></Card> : null}
       {a.summary.stage_seconds && Object.keys(a.summary.stage_seconds).length ? <Card className="w4 stack"><h2>Where the time went</h2><dl className="kv">{Object.entries(a.summary.stage_seconds).map(([k, v]) => <><dt key={k}>{k.replaceAll('_', ' ')}</dt><dd>{v}s</dd></>)}</dl><p className="small muted">fetch = GitHub download + filtering; health = readiness rules; orchestration = queueing and DB overhead.</p></Card> : null}
       {a.transitions ? <Card className="w4 stack"><h2>Timeline</h2><ol className="timeline">{a.transitions.map((t, i) => <li key={i} className={t.to === 'FAILED' ? 'bad' : t.to === 'RETRYING' ? 'warn' : ''}><strong>{t.to}</strong><span className="muted"> · {t.actor}{t.error_code ? ' · ' + t.error_code : ''}</span><div className="muted">{fmtDate(t.at)}</div></li>)}</ol></Card> : null}
+    </div>
     </div>
   );
 }

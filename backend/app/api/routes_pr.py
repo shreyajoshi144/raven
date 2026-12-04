@@ -45,7 +45,8 @@ def create_review(body: PrReviewBody, request: Request, user: CurrentUser, db: D
         try:
             meta = gh.get_pull(ref.owner, ref.name, number)
         except JobError as exc:
-            raise ApiError(exc.code, info(exc.code).message) from None
+            code = "PR_NOT_FOUND" if exc.code == "REPO_NOT_FOUND" else exc.code
+            raise ApiError(code, info(code).message) from None
         if meta["head_repo"].lower() != meta["base_repo"].lower():
             raise ApiError("PR_FORK_UNSUPPORTED")
         jobs, created = [], []
@@ -96,6 +97,13 @@ def get_review(review_id: uuid.UUID, user: CurrentUser, db: DB) -> dict[str, Any
     pr = prsvc.refresh(db, _owned(db, user, review_id))
     db.commit()
     return prsvc.to_dict(db, pr, _repo(db, pr))
+
+
+@router.delete("/pr-reviews/{review_id}", status_code=204)
+def delete_review(review_id: uuid.UUID, user: CurrentUser, db: DB) -> None:
+    """Remove a saved review. The two analyses it compared stay in the analyses list."""
+    db.delete(_owned(db, user, review_id))
+    db.commit()
 
 
 @router.get("/pr-reviews/{review_id}/markdown")

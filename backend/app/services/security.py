@@ -23,7 +23,7 @@ _DUMMY_HASH = _hasher.hash("raven-dummy-password")
 
 def normalize_email(email: str) -> str:
     e = email.strip().lower()
-    if len(e) > 320 or not _EMAIL_RE.match(e):
+    if len(e) > 320 or not _EMAIL_RE.match(e) or any(ch in e for ch in "<>()[]\\,;:\""):
         raise ApiError("VALIDATION_ERROR", "Enter a valid email address.")
     return e
 
@@ -33,6 +33,8 @@ def validate_password(pw: str) -> None:
         raise ApiError("VALIDATION_ERROR", "Password must be at least 10 characters.")
     if len(pw) > 200:
         raise ApiError("VALIDATION_ERROR", "Password is too long.")
+    if len(set(pw)) < 5:
+        raise ApiError("VALIDATION_ERROR", "Choose a password that uses at least 5 different characters.")
 
 
 def hash_password(pw: str) -> str:

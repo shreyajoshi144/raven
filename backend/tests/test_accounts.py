@@ -131,7 +131,7 @@ def test_totp_matches_the_rfc_6238_vector_and_window():
 
 
 def _enable_2fa(client):
-    s = post(client, "/auth/2fa/setup").json()
+    s = post(client, "/auth/2fa/setup", password=PW).json()
     step = int(__import__("time").time() // 30)
     r = post(client, "/auth/2fa/enable", code=accounts._code(s["secret"], step))
     assert r.status_code == 200, r.text
@@ -145,7 +145,7 @@ def authed(user_client):
 
 def test_two_factor_login_flow(authed):
     c = authed
-    uri = post(c, "/auth/2fa/setup").json()["uri"]
+    uri = post(c, "/auth/2fa/setup", password=PW).json()["uri"]
     assert uri.startswith("otpauth://totp/Raven:") and "secret=" in uri
     secret, step, recovery = _enable_2fa(c)
     assert len(recovery) == 8 and c.get("/api/v1/me").json()["user"]["totp_enabled"] is True
@@ -180,14 +180,14 @@ def test_disable_requires_password_and_a_code(authed):
     secret, step, _ = _enable_2fa(c)
     assert post(c, "/auth/2fa/disable", password="wrong-password-1", code=accounts._code(secret, step + 1)).status_code == 401
     assert post(c, "/auth/2fa/disable", password="correct-horse-battery", code=accounts._code(secret, step + 1)).status_code == 200
-    assert c.get("/api/v1/me").json()["user"]["totp_enabled"] is False and post(c, "/auth/2fa/setup").status_code == 200
+    assert c.get("/api/v1/me").json()["user"]["totp_enabled"] is False and post(c, "/auth/2fa/setup", password=PW).status_code == 200
 
 
 def test_2fa_state_checks_and_authentication(authed, app):
     c = authed
     assert post(c, "/auth/2fa/enable", code="123456").json()["error"]["code"] == "MFA_STATE"  # no setup yet
     _enable_2fa(c)
-    assert post(c, "/auth/2fa/setup").json()["error"]["code"] == "MFA_STATE"  # already enabled
+    assert post(c, "/auth/2fa/setup", password=PW).json()["error"]["code"] == "MFA_STATE"  # already enabled
     from fastapi.testclient import TestClient
     anon = TestClient(app, base_url="http://testserver")
     assert post(anon, "/auth/2fa/setup").status_code == 401

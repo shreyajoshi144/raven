@@ -21,10 +21,14 @@ function useSubmit(fn) {
   const run = async (e) => { e?.preventDefault(); setBusy(true); setError(null); try { await fn(); } catch (x) { setError(x); } finally { setBusy(false); } };
   return { busy, error, run };
 }
-const Field = ({ id, label, hint, ...p }) => <div className="field"><label htmlFor={id}>{label}</label><input id={id} {...p} />{hint ? <p className="hint">{hint}</p> : null}</div>;
+function Field({ id, label, hint, type, ...p }) {
+  const [show, setShow] = useState(false); const secret = type === 'password';
+  return (<div className="field"><label htmlFor={id}>{label}</label><div className={secret ? 'pw-wrap' : undefined}><input id={id} type={secret && show ? 'text' : type} {...p} />{secret ? <button className="pw-toggle" type="button" aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button> : null}</div>{hint ? <p className="hint">{hint}</p> : null}</div>);
+}
 const Err = ({ error }) => (error ? <ErrorBox error={error} /> : null);
 
 export function Login({ onAuthed }) {
+  const waiting = typeof sessionStorage !== 'undefined' && /^#\/(a|pr|security|system|admin)(\/|\?|$)/.test(sessionStorage.getItem('raven:next') || '');
   const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [mfa, setMfa] = useState(null); const [code, setCode] = useState(''); const [notice, setNotice] = useState(null);
   const first = useSubmit(async () => {
     const r = await post('/api/v1/auth/login', { email, password: pw });
@@ -46,6 +50,7 @@ export function Login({ onAuthed }) {
   return (
     <Frame eyebrow="Welcome back" title="Sign in" foot={<>No account yet? <a href="#/register">Create one</a></>}>
       <form className="stack" onSubmit={first.run} noValidate>
+        {waiting ? <div className="banner" role="status">Sign in to continue to the page you asked for.</div> : null}
         <Field id="email" label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={320} autoFocus required />
         <Field id="pw" label="Password" type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" maxLength={200} required />
         <Err error={first.error} />
@@ -84,11 +89,11 @@ export function VerifyEmail({ token }) {
 }
 
 export function ForgotPassword() {
-  const [email, setEmail] = useState(''); const [sent, setSent] = useState(false);
-  const s = useSubmit(async () => { await post('/api/v1/auth/forgot-password', { email }); setSent(true); });
+  const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [mail, setMail] = useState(true);
+  const s = useSubmit(async () => { const r = await post('/api/v1/auth/forgot-password', { email }); setMail(r?.email_enabled !== false); setSent(true); });
   return (
     <Frame eyebrow="Account recovery" title="Reset your password" foot={<a href="#/login">Back to sign in</a>}>
-      {sent ? <div className="banner ok">If an account exists for that address, a reset link is on its way. It works once and expires soon.</div> : (
+      {sent && !mail ? <div className="banner warn">This Raven server cannot send email yet, so no reset link will arrive. Ask the administrator to set up email or to reset your password.</div> : sent ? <div className="banner ok">If an account exists for that address, a reset link is on its way. It works once and expires soon.</div> : (
         <form className="stack" onSubmit={s.run} noValidate>
           <Field id="email" label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoFocus required />
           <Err error={s.error} /><button className="btn primary" type="submit" disabled={s.busy}>Send reset link</button>

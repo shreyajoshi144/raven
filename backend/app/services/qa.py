@@ -20,6 +20,7 @@ from app.core.logging import analysis_id_var, log
 from app.models import AnalysisFile, AnalysisJob, AnswerCache, ChatMessage, User, utcnow
 from app.retrieval.search import retrieve, tokenize
 from app.schemas.llm import QAAnswer
+from app.services import direct_answers
 from app.services.llm import INJECTION_GUARD, LLMBudget, LLMProvider, StructuredLLM, build_provider, prompt_version
 from app.services.security import rate_limit
 
@@ -162,8 +163,10 @@ def internal_answer(db: Session, message_id: uuid.UUID, s: Settings | None = Non
     t_ai = time.monotonic()
     tokens = (0, 0)
     if not evidence:
-        result = _retrieval_only([], files, None, um.content)
-        result["limitations"] = ["No relevant code was retrieved for this question."]
+        direct = direct_answers.answer(db, am.analysis_id, um.content, am.commit_sha)
+        result = direct or _retrieval_only([], files, None, um.content)
+        if not direct:
+            result["limitations"] = ["No relevant code was retrieved for this question."]
     else:
         try:
             provider = provider or build_provider(s)
@@ -201,7 +204,7 @@ def internal_answer(db: Session, message_id: uuid.UUID, s: Settings | None = Non
         except JobError as exc:
             error_code = exc.code
             log(logger, "qa_llm_unavailable", logging.WARNING, error_code=exc.code)
-            result = _retrieval_only(evidence, files, exc.code, um.content)
+            result = direct_answers.answer(db, am.analysis_id, um.content, am.commit_sha) or _retrieval_only(evidence, files, exc.code, um.content)
     am.content = result["answer"]
     am.citations = result["citations"]
     am.evidence_sufficiency = result["evidence_sufficiency"]

@@ -258,14 +258,25 @@ def drift(db: Session, base: AnalysisJob, head: AnalysisJob) -> dict[str, Any]:
         for p, (d, via) in closure.items():
             if d == 1 and via == mod and name != "__init__" and re.search(rf"\b{re.escape(name)}\b", bodies.get(p, "")):
                 breaking_users.append({"symbol": sym, "defined_in": mod, "used_by": p, "evidence": b["import_evidence"].get((p, mod), {}).get("evidence")})
-    used = {(u["defined_in"], u["symbol"]) for u in breaking_users}
-    for x in f:  # a removed public symbol is only "high" when another module in the changed set still references it by name
-        if x["kind"] == "breaking_symbol_removed" and x["severity"] == "high":
-            ev = x["evidence"][0]
-            sym = x["title"].split("`")[1]
-            if (ev["path"], sym) not in used:
-                x["severity"] = "low"
-                x["detail"] += " No other module that imports it mentions this name, so nothing else appears to depend on it."
+    # A removed public symbol is "high" when some file that imported its module still exists afterwards and still names it. This reads the
+    # HEAD content, so a caller that was edited in the same change but not fully updated is caught, and one that was updated is not.
+    removed = [x for x in f if x["kind"] == "breaking_symbol_removed"]
+    importers: dict[str, set[str]] = defaultdict(set)
+    for graph in (b["internal"], h["internal"]):
+        for src, targets in graph.items():
+            for t in targets:
+                importers[t].add(src)
+    wanted = {src for x in removed for src in importers.get(x["evidence"][0]["path"], ()) if src in h["modules"]}
+    head_bodies = {p: c for p, c in db.execute(select(AnalysisFile.path, AnalysisFile.content).where(
+        AnalysisFile.analysis_id == head.id, AnalysisFile.path.in_(wanted or {""}))).all() if c}
+    for x in removed:
+        mod, name = x["evidence"][0]["path"], x["title"].split("`")[1].split(".")[-1]
+        still = sorted(p for p in importers.get(mod, ()) if p != mod and re.search(rf"\b{re.escape(name)}\b", head_bodies.get(p, "")))
+        if still:
+            x["detail"] += f" Still named in: {', '.join(still[:3])}."
+        else:
+            x["severity"] = "low"
+            x["detail"] += " No file that imported it still mentions this name, so nothing else appears to depend on it."
     bm, hm = metrics(b), metrics(h)
     delta = {k: hm[k] - bm[k] for k in bm if isinstance(bm[k], int)}
     counts: dict[str, int] = defaultdict(int)

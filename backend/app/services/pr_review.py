@@ -44,11 +44,12 @@ LEVELS = {
     "review_closely": ("Review closely", "high", "Raven found changes that commonly break other code. Check the items below before merging."),
     "review_normally": ("Worth a careful read", "medium", "Nothing looks broken, but a few changes deserve a second look."),
     "quick_look": ("Looks routine", "low", "Raven found no structural problems in this change."),
+    "not_checked": ("Not checked", "unknown", "This pull request changes no files that Raven reads, so it says nothing about whether the change is safe. Review it on GitHub."),
 }
 
 
-def _verdict(findings: list[dict[str, Any]]) -> dict[str, Any]:
-    level = "review_closely" if any(f["severity"] in ("high", "critical") for f in findings) else "review_normally" if any(f["severity"] == "medium" for f in findings) else "quick_look"
+def _verdict(findings: list[dict[str, Any]], files_read: int = 1) -> dict[str, Any]:
+    level = "not_checked" if not findings and not files_read else "review_closely" if any(f["severity"] in ("high", "critical") for f in findings) else "review_normally" if any(f["severity"] == "medium" for f in findings) else "quick_look"
     order = {"high": 0, "critical": 0, "medium": 1, "low": 2, "info": 3}
     kinds: dict[str, list[dict[str, Any]]] = {}
     for f in sorted(findings, key=lambda f: order[f["severity"]]):
@@ -141,14 +142,17 @@ def review(db: Session, base: AnalysisJob, head: AnalysisJob, pr: dict[str, Any]
     for f in findings:
         f["why"] = WHY.get(f["kind"], ("", "", ""))[2]
         f["area"] = area_of(f["evidence"][0]["path"]) if f.get("evidence") else None
-    verdict = _verdict(findings)
+    nfiles = len(ch["added"]) + len(ch["modified"]) + len(ch["deleted"]) + len(ch["renamed"])
+    verdict = _verdict(findings, nfiles)
     risk = verdict["risk"]
     web = {n.path: True for n in db.execute(select(CodeNode).where(CodeNode.analysis_id == head.id, CodeNode.type == "module")).scalars() if n.path and (n.meta or {}).get("web")}
     areas_changed = _areas_changed(ch, web)
-    nfiles = len(ch["added"]) + len(ch["modified"]) + len(ch["deleted"]) + len(ch["renamed"])
     routes_added = [f["title"] for f in d["findings"] if f["kind"] == "route_added"]
     what = (f"Changes {nfiles} file(s): {len(ch['added'])} added, {len(ch['modified'])} modified, {len(ch['deleted'])} deleted"
-            + (f", mostly in {areas_changed[0]['label']}" if areas_changed else "") + (f". Adds {len(routes_added)} new route(s)" if routes_added else "") + ".")
+            + (f", mostly in {areas_changed[0]['label']}" if areas_changed else "") + (f". Adds {len(routes_added)} new route(s)" if routes_added else "") + "."
+            + " Raven counts only the files it analyses (Python and web files): CI workflows, shell scripts, lock files and similar are not included, so check those on GitHub.")
+    if not nfiles:
+        what = "None of the files Raven reads (Python and web files) changed. The change is in files such as CI workflows, scripts, documents or lock files: check it on GitHub."
     counts: dict[str, int] = {}
     for f in findings:
         counts[f["kind"]] = counts.get(f["kind"], 0) + 1
@@ -161,7 +165,9 @@ def review(db: Session, base: AnalysisJob, head: AnalysisJob, pr: dict[str, Any]
 
 def refresh(db: Session, pr: PrReview) -> PrReview:
     """PENDING -> READY (both analyses finished) or FAILED. Idempotent; the stored result is never recomputed once READY."""
-    if pr.status == "READY" and pr.result and "verdict" not in pr.result:  # stored before the plain-language verdict: recompute from the two analyses
+    r = pr.result or {}
+    unread = r.get("verdict", {}).get("level") == "quick_look" and not any((r.get("changed_files") or {}).values())
+    if pr.status == "READY" and pr.result and ("verdict" not in r or unread):  # stored by an older version: recompute from the two analyses
         base, head = (db.get(AnalysisJob, i) if i else None for i in (pr.base_analysis_id, pr.head_analysis_id))
         if base is not None and head is not None and base.state == "READY" and head.state == "READY":
             pr.result = review(db, base, head, {"number": pr.pr_number, "title": pr.title, "state": pr.pr_state, "base_sha": pr.base_sha, "head_sha": pr.head_sha})

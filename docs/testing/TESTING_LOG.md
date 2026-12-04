@@ -20,10 +20,10 @@ The full report, with defects, exit criteria and sign-off, is the [QA report](..
 
 | Layer | Command | Result |
 |---|---|---|
-| Backend, real PostgreSQL | `cd backend && python -m pytest -q` | ✅ **490 passed**, 1 skipped (the opt-in DeepEval test) |
+| Backend, real PostgreSQL | `cd backend && python -m pytest -q` | ✅ **515 passed**, 1 skipped (the opt-in DeepEval test) |
 | Lint | `ruff check backend/app backend/tests backend/evals` | ✅ clean (ruff 0.17.6) |
 | Legacy frontend modules | `node --test frontend/tests/*.test.mjs` | ✅ 9 passed |
-| React shell | `cd web && npm test` · `npm run build` | ✅ 6 passed · build OK |
+| React shell | `cd web && npm test` · `npm run build` | ✅ 7 passed · build OK |
 | n8n workflows | regenerate and `git diff` | ✅ no diff |
 | Benchmark | `python -m evals run --suite smoke` | ✅ run `27e096d5db28`: **22/22 gates** |
 | Docker image | `docker build -f infra/Dockerfile .` | ✅ built from scratch (exit 0) |
@@ -35,7 +35,7 @@ The full report, with defects, exit criteria and sign-off, is the [QA report](..
 
 Earlier full-stack Playwright run (2026-11-01, before the redesign): 📄 not re-run.
 
-## Backend test map (490 + 1 opt-in)
+## Backend test map (515 + 1 opt-in)
 | Area | Files (tests) | What is proven |
 |---|---|---|
 | n8n/internal contract | `test_internal_contract` (91) | idempotent dispatch, duplicate callbacks, full 9×9 state-transition matrix, concurrency |
@@ -49,6 +49,9 @@ Earlier full-stack Playwright run (2026-11-01, before the redesign): 📄 not re
 | Operations | `test_recovery_migrations` (9), `test_workflows` (7) | lease expiry, crash recovery, `alembic check`, downgrade/upgrade, workflow graph |
 | Upgrade sprints (S8–S10) | `test_sprint1` (9), `test_architecture` (8), `test_pr_review` (8), `test_evals_pr` (3) | commit-aware answers, incremental indexing, tenant isolation, drift findings, PR review |
 | Launch hardening (S13) | `test_admin_quotas` (9), `test_cache` (6), `test_monitoring` (6) | admin-only API, abuse switch, quotas, answer/embedding caches, metrics |
+| Pre-deployment audit (S17) | `test_audit_regressions` (7) | removed-function severity, validation messages, input rules, PR not-found, compose settings |
+| File and project explanation (S18) | `test_explain` (9) | launcher steps, descriptions from code, entry points, ownership, AI walk-through |
+| Account management (S19) | `test_account_management` (5) | password change ends other sessions, account deletion cascades, only-admin guard, review removal |
 | Map and review verdict (S15) | `test_map_and_review` (7) | area classification, grouping, map endpoint, owner-only, verdict levels |
 | Evaluation harness | `test_evals_units` (24), `test_evals_smoke` (3), `test_evals_deepeval` (1, opt-in) | metric maths, stale-label detection, judge retry/timeout, floors |
 

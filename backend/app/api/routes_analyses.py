@@ -18,7 +18,7 @@ from app.models import (
 )
 from app.schemas.api import ChatBody, CreateAnalysisBody, ImpactBody
 from app.services import architecture as archsvc
-from app.services import codemap
+from app.services import codemap, explain, file_ai, project_guide
 from app.services import jobs as jobsvc
 from app.services import qa as qasvc
 from app.services import quotas
@@ -234,6 +234,44 @@ def code_map(job: OwnedJob, db: DB) -> dict[str, Any]:
     if not job.graph_complete:
         raise ApiError("INVALID_STATE", "The code graph is not ready yet.")
     return codemap.build_map(db, job.id)
+
+
+@router.get("/analyses/{analysis_id}/project-guide")
+def guide_project(job: OwnedJob, db: DB) -> dict[str, Any]:
+    """What the repository is, where it starts, how it runs and what each part does."""
+    if not job.graph_complete:
+        raise ApiError("INVALID_STATE", "The code graph is not ready yet.")
+    return project_guide.project_guide(db, job.id)
+
+
+def _file_by_path(db: Any, job: AnalysisJob, path: str) -> AnalysisFile:
+    f = db.execute(select(AnalysisFile).where(AnalysisFile.analysis_id == job.id, AnalysisFile.path == path)).scalars().first()
+    if f is None:
+        raise ApiError("NOT_FOUND", "File not found.")
+    return f
+
+
+@router.get("/analyses/{analysis_id}/file-guide")
+def guide_file(job: OwnedJob, db: DB, s: Annotated[Settings, Depends(settings_dep)], path: str = Query(..., min_length=1, max_length=1024)) -> dict[str, Any]:
+    """Plain-language explanation of one file, with what it depends on and what depends on it."""
+    f = _file_by_path(db, job, path)
+    out = explain.explain_file(f.path, f.content)
+    mod = db.execute(select(CodeNode).where(CodeNode.analysis_id == job.id, CodeNode.path == path, CodeNode.type.in_(("module", "test")))).scalars().first()
+    depends: dict[str, set[str]] = {}
+    used: dict[str, set[str]] = {}
+    if mod:
+        for here, there, bucket in ((CodeEdge.source_id, CodeEdge.target_id, depends), (CodeEdge.target_id, CodeEdge.source_id, used)):
+            for e, other in db.execute(select(CodeEdge, CodeNode).join(CodeNode, CodeNode.id == there).where(
+                    here == mod.id, CodeEdge.relation == "imports", CodeNode.type.in_(("module", "test"))).limit(200)).all():
+                if other.path and other.path != path:
+                    bucket.setdefault(other.path, set()).add(e.label or "")
+    return out | {"path": f.path, "file_id": str(f.id), "line_count": f.line_count, "ai_available": s.llm_configured and f.content is not None and not f.has_secret_like,
+                  "ai": file_ai.cached(db, job, f, s), "depends_on": sorted(depends), "used_by": sorted(used)}
+
+
+@router.post("/analyses/{analysis_id}/file-guide/ai")
+def guide_file_ai(job: OwnedJob, user: CurrentUser, db: DB, s: Annotated[Settings, Depends(settings_dep)], path: str = Query(..., min_length=1, max_length=1024)) -> dict[str, Any]:
+    return file_ai.explain_with_ai(db, user, job, _file_by_path(db, job, path), s)
 
 
 @router.get("/analyses/{analysis_id}/readiness")

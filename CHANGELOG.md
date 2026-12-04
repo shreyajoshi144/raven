@@ -2,6 +2,37 @@
 
 Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md). Entries are newest first.
 
+## S20 — Pre-deployment QA audit (2026-12-05)
+- A null character in input now returns a validation error instead of a server error; server errors carry a request ID; malformed JSON gets a readable message.
+- A pull request that changes no files Raven reads is shown as "Not checked", not "Looks routine".
+- Sign-in has a per-account attempt cap that a forged client address cannot avoid; setting up two-factor requires the password.
+- `/legacy` is no longer served in production; darker text and accent colours; non-administrators opening the admin address see "not found".
+- Backend tests: 515 passed, 1 skipped. Web tests: 7.
+
+## S19 — Customer-journey audit (2026-12-04)
+- Account: change password (signs out other devices), delete account with all data, show/hide password; the nav item is now "Account".
+- Analyses: the list refreshes while work is running; "Check for new commits" and "Run again" buttons; search when there are many; example repository on the empty state.
+- Pull requests: delete a saved or failed review.
+- Recovery: expired sessions return you to the page you asked for; an unreachable server no longer looks like being signed out; unknown links show a not-found page; "Forgot password" says so when the server cannot send email.
+- Phone: System page no longer scrolls sideways.
+- Backend tests: 511 passed, 1 skipped. Web tests: 7.
+
+## S18 — Understand any file and the project (2026-11-27)
+- Ask: when no AI model can answer, questions about database models, endpoints, entry points and environment variables are answered from the code, with citations and no repository prose. Workspace pages are centred.
+- Overview now explains what the project is, its entry points (launchers are recognised, including programs they start), how to run it, what every file is for, and the backend's endpoints.
+- Selecting a file (Map or Files) explains it from its own code; optional AI walk-through (validated line ranges, cached per commit, never for files with secret-like text).
+- Map gains a "Start here" area. Home page centred.
+- New endpoints: `project-guide`, `file-guide`, `file-guide/ai`. Backend tests: 506 passed, 1 skipped.
+
+## S17 — Pre-deployment audit fixes (2026-11-26)
+- Pull-request review: a removed function still named by a surviving importer is high again (it could be rated "Looks routine"); the summary says which files Raven does not read; a missing pull request is reported as such.
+- Compose now passes quota, rate-limit, cache, session and SMTP TLS settings to the containers.
+- Phone header wraps so every link and Sign out are reachable; wide guide content scrolls inside itself.
+- Plain-language validation messages; passwords need 5 different characters; markup rejected in emails; `core/config.py` is Configuration.
+- Dependencies: `certifi` 2026.10.18, `opentelemetry-api` 1.45.2.
+- Light-blue theme; dashboard label "Codebase intelligence".
+- Backend tests: 497 passed, 1 skipped.
+
 ## S16 — Repository, CI and project-management pack (2026-11-25)
 - Repository connected to GitHub; earlier prototype files replaced (history kept).
 - Fixed the CI lint failure (shared `ready` fixture moved to `conftest.py`); backend tests 490 passed, 1 skipped.

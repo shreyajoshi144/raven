@@ -6,6 +6,7 @@ import re
 from pathlib import PurePosixPath
 
 AREAS: dict[str, dict[str, str]] = {
+    "start": {"label": "Start here", "blurb": "The files that start the project: launchers and the place where the web app is created. Read these first.", "tier": "1"},
     "frontend": {"label": "Frontend", "blurb": "What users see and click: pages, components and the code that calls the backend.", "tier": "0"},
     "api": {"label": "API & routes", "blurb": "The doors into the backend: the app's entry point and the endpoints that receive requests.", "tier": "1"},
     "logic": {"label": "Business logic", "blurb": "Where the real work happens: services and helpers that endpoints call.", "tier": "2"},
@@ -17,14 +18,14 @@ AREAS: dict[str, dict[str, str]] = {
     "tests": {"label": "Tests", "blurb": "Automated checks that exercise the code.", "tier": "4"},
     "external": {"label": "External packages", "blurb": "Third-party libraries the project imports.", "tier": "4"},
 }
-ROLE_TO_AREA = {"frontend": "frontend", "entry": "api", "router": "api", "service": "logic", "model": "data", "worker": "jobs", "config": "config", "test": "tests", "external": "external"}
+ROLE_TO_AREA = {"frontend": "frontend", "entry": "start", "router": "api", "service": "logic", "model": "data", "worker": "jobs", "config": "config", "test": "tests", "external": "external"}
 _PATH_HINTS = [
     (re.compile(r"(^|/)(scripts?|tools?|loadtests?|load_tests?|benchmarks?|e2e|evals?|evaluation|examples?|demos?|samples?|notebooks?|tooling)(/|$)", re.I), "tools"),
+    (re.compile(r"(^|/)(config|settings|conf)(/|\.py$)", re.I), "config"),
     (re.compile(r"(^|/)(routes?|routers?|endpoints?|api|views|controllers?|handlers?)(/|$)", re.I), "api"),
     (re.compile(r"(^|/)(models?|schemas?|db|database|orm|entities|migrations?|alembic)(/|$)", re.I), "data"),
     (re.compile(r"(^|/)(workers?|tasks?|jobs?|celery|schedulers?|queues?)(/|$)", re.I), "jobs"),
     (re.compile(r"(^|/)(services?|usecases?|use_cases|domain|managers?|logic|core|crud|repositories|repository)(/|$)", re.I), "logic"),
-    (re.compile(r"(^|/)(config|settings|conf)(/|\.py$)", re.I), "config"),
     # flat projects keep everything in one folder, so the file name has to carry the hint
     (re.compile(r"(^|/)[\w-]*(_api|api_|router|routes|endpoints?)[\w-]*\.py$", re.I), "api"),
     (re.compile(r"(^|/)([\w-]*_)?(models?|schemas?|db|database|orm|entities|migrations?)(_[\w-]*)?\.py$", re.I), "data"),

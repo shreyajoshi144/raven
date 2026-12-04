@@ -21,7 +21,7 @@ Each milestone has an exit criterion that was checked, and a pointer to the evid
 | M10 | Operations hardening | 2026-11-07 | Admin console, quotas, caches, monitoring and headers working and tested | Migrations `0007`, `0008`; 483 tests | Done |
 | M11 | Recruiter-ready documentation | 2026-11-23 | API, configuration, operations and portfolio documents; benchmark re-run | S14 | Done |
 | M12 | First-time-user fixes | 2026-11-24 | Architecture-first Map, scroll-to-pan, plain-language review, false alarms fixed | S15; 489 tests | Done |
-| M13 | Public repository with passing CI | 2026-11-25 | Repository connected; CI green | Repository connected; first run failed at lint, fixed in `1021a57`; green run not yet recorded | **Partial** |
+| M13 | Public repository with passing CI | 2026-11-25 | Repository connected; CI green | Repository connected; first run failed at lint, fixed in `1021a57`; CI green on `b833e08` | Done |
 | M14 | Live-model verification | not scheduled | One successful live answer; benchmark with the judge | Blocked: LLM account has no credit | Planned |
 | M15 | Hosted demo | not scheduled | Reachable over HTTPS with spend limits and real email | Needs a server, domain and SMTP | Planned |
 

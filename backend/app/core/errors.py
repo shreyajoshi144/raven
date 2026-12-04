@@ -45,6 +45,7 @@ ERRORS: dict[str, ErrorInfo] = dict(
         # github
         _e("PR_FORK_UNSUPPORTED", "Pull requests from forks are not supported yet: the head commit lives in another repository.", False, 422),
         _e("PR_ANALYSIS_FAILED", "The base or head commit of this pull request could not be analyzed.", False, 502),
+        _e("PR_NOT_FOUND", "Pull request not found. Check the number and that the repository is public.", False, 404),
         _e("REPO_NOT_FOUND", "Repository not found. Raven can only analyze public GitHub repositories.", False, 404),
         _e("REPO_NOT_PUBLIC", "This repository is not public. Raven only analyzes public repositories.", False, 422),
         _e("REPO_UNAVAILABLE", "GitHub reports this repository is unavailable.", False, 422),

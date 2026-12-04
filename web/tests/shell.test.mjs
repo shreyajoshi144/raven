@@ -61,3 +61,10 @@ test('public landing: unauthenticated "/" renders Landing, protected routes redi
   assert.match(land, /go\('\/register'\)/); assert.match(land, /go\('\/login'\)/);
   assert.deepEqual(parseHash('#/a/abc/ask?q=1').parts, ['a', 'abc', 'ask']);
 });
+
+test('each screen file exports its own page as the default (a helper must never become the page)', () => {
+  for (const f of files(SRC).filter((x) => x.includes('/screens/') && x.endsWith('.jsx') && !x.endsWith('Auth.jsx'))) {
+    const name = f.split('/').pop().replace('.jsx', '');
+    assert.match(readFileSync(f, 'utf8'), new RegExp(`export default (async )?function ${name}\\b`), `${f}: default export is not ${name}`);
+  }
+});

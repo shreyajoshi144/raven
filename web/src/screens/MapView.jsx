@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { get } from '@legacy/api.js';
 import { go } from '../router.js';
 import { Badge, ErrorBox, Skeleton, useAsync } from '../components/ui.jsx';
+import FileGuide from '../components/FileGuide.jsx';
 
 // Raven's map: three zoom levels instead of one tangled graph.  1) the architecture, 2) a part of it, 3) its files.
 const W = 1180, CW = 250, CH = 152, GAP_X = 50, GAP_Y = 36, PAD = 24;
@@ -117,7 +118,7 @@ function Groups({ d, area, idx, pick }) {
   const gs = d.groups.filter((g) => g.area === area.id).sort((x, y) => y.files - x.files);
   const names = new Map(d.groups.map((g) => [g.id, g]));
   const conn = (g) => { const o = {}, i = {}; Object.entries(idx.groupL).forEach(([k, n]) => { const [s, t] = k.split('>'); if (s === g.id) o[t] = n; if (t === g.id) i[s] = n; }); return { o, i }; };
-  const top = (m) => Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => names.get(k)?.label).filter(Boolean);
+  const top = (m) => [...new Set(Object.entries(m).sort((x, y) => y[1] - x[1]).map(([k]) => names.get(k)?.label).filter(Boolean))].slice(0, 3);
   return (
     <ul className="map-grid list-reset">{gs.map((g) => { const c = conn(g); const uses = top(c.o), usedBy = top(c.i); return (
       <li key={g.id}><button type="button" className={'group-card area-' + area.id} onClick={() => pick(g.id)}>
@@ -137,16 +138,6 @@ function Externals({ d, idx, open }) {
   );
 }
 
-function Rel({ title, list, jump, empty }) {
-  const rows = [...list].sort((x, y) => y.n - x.n);
-  return (
-    <div className="stack"><h3>{title} ({rows.length})</h3>
-      {rows.length ? <ul className="list-reset rel-list">{rows.slice(0, 12).map(({ f, kinds }) => (
-        <li key={f.id}><button type="button" onClick={() => jump(f)}><span className="mono">{f.name}</span><span className="muted small">{f.path.split('/').slice(0, -1).join('/')}</span></button>
-          <span className="small muted">{Object.keys(kinds).map((k) => k.replaceAll('_', ' ')).join(', ')}</span></li>))}{rows.length > 12 ? <li className="small muted">+{rows.length - 12} more</li> : null}</ul> : <p className="small muted">{empty}</p>}</div>
-  );
-}
-
 function Files({ d, group, idx, sel, id, select, jump }) {
   const fs = d.files.filter((f) => f.group === group.id).sort((x, y) => (idx.inn.get(y.id)?.length || 0) - (idx.inn.get(x.id)?.length || 0) || x.path.localeCompare(y.path));
   return (
@@ -159,12 +150,10 @@ function Files({ d, group, idx, sel, id, select, jump }) {
       {sel ? (
         <aside className="map-detail card stack" aria-live="polite">
           <button className="btn sm icon close" type="button" aria-label="Close details" onClick={() => select(null)}>×</button>
-          <div><Badge kind="info">{ROLE[sel.role] || sel.role}</Badge></div><h2 className="mono">{sel.name}</h2><div className="small muted mono">{sel.path}</div>
-          {sel.route_names.length ? <div className="stack"><h3>Endpoints</h3><ul className="small mono list-reset">{sel.route_names.map((r) => <li key={r}>{r}</li>)}</ul></div> : null}
-          {sel.tests ? <p className="small"><Badge kind="ok">covered</Badge> {plural(sel.tests, 'test file')} exercise this file.</p> : sel.role !== 'test' ? <p className="small muted">No test file is linked to this file.</p> : null}
-          <div className="row"><button className="btn sm primary" type="button" onClick={() => go(`/a/${id}/files`, { path: sel.path, line: lines(sel.line) })}>Open the code</button></div>
-          <Rel title="Depends on" list={idx.out.get(sel.id) || []} jump={jump} empty="Does not import other project files." />
-          <Rel title="Used by" list={idx.inn.get(sel.id) || []} jump={jump} empty="No other project file uses this." />
+          <h2 className="mono">{sel.name}</h2><div className="small muted mono">{sel.path}</div>
+          <div className="row"><button className="btn sm primary" type="button" onClick={() => go(`/a/${id}/files`, { path: sel.path, line: lines(sel.line) })}>Open the code</button>
+            {sel.tests ? <Badge kind="ok">{plural(sel.tests, 'test file')} cover it</Badge> : null}</div>
+          <FileGuide key={sel.path} id={id} path={sel.path} onOpenFile={(p) => { const f = d.files.find((x) => x.path === p); if (f) jump(f); else go(`/a/${id}/files`, { path: p }); }} />
         </aside>) : <p className="small muted map-hint">Click a file to see what it depends on and what depends on it.</p>}
     </div>
   );
