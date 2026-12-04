@@ -70,7 +70,7 @@ def test_pr_review_end_to_end_with_evidence(user_client, gh_fake):
 def test_clean_pr_has_no_findings(user_client, gh_fake):
     rv = open_pr(user_client, gh_fake, head_files=B).json()
     rev = finish(user_client, gh_fake, rv)["review"]
-    assert rev["findings"] == [] and rev["comments"] == [] and rev["risk"] == "low"
+    assert rev["findings"] == [] and rev["comments"] == [] and rev["verdict"]["level"] == "not_checked"  # identical versions: nothing was compared
     assert rev["changed_files"] == {"added": [], "modified": [], "deleted": [], "renamed": []}
 
 

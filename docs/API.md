@@ -28,8 +28,10 @@ All application routes live under `/api/v1`, are JSON, and return errors as `{"e
 | POST | `/api/v1/auth/login/2fa` | second step with a TOTP or recovery code |
 | POST | `/api/v1/auth/verify-email`, `/resend-verification` | single-use email verification |
 | POST | `/api/v1/auth/forgot-password`, `/reset-password` | single-use reset link; success revokes all sessions |
-| POST | `/api/v1/auth/2fa/setup`, `/enable`, `/disable` | TOTP management (Session) |
+| POST | `/api/v1/auth/2fa/setup`, `/enable`, `/disable` | TOTP management (Session); setup and disable require the password |
 | POST | `/api/v1/auth/logout` | revoke the session (Session) |
+| POST | `/api/v1/auth/change-password` | needs the current password; signs out every other session (Session) |
+| POST | `/api/v1/auth/delete-account` | needs the password and the word `DELETE`; removes the account and its data (Session) |
 | GET | `/api/v1/me` | current user including `role` (Session) |
 
 ## Analyses (Session)
@@ -40,6 +42,8 @@ All application routes live under `/api/v1`, are JSON, and return errors as `{"e
 | POST | `/analyses/{id}/retry`, `/reindex`, `/cancel` | recover, re-index incrementally, stop |
 | DELETE | `/analyses/{id}` | delete the analysis and its data |
 | GET | `/analyses/{id}/graph`, `/graph/flow`, `/graph/trace`, `/graph/diagram`, `/graph/nodes/{node_id}` | code graph, Map data, route trace, Mermaid, node detail with evidence |
+| GET | `/analyses/{id}/project-guide` | what the project is, entry points and how it runs, parts and files, endpoints |
+| GET / POST | `/analyses/{id}/file-guide?path=` , `/file-guide/ai?path=` | plain-language explanation of one file; optional AI walk-through (rate-limited, cached per commit) |
 | GET | `/analyses/{id}/map` | architecture-first map: areas, groups, files and file-to-file links |
 | GET | `/analyses/{id}/readiness` | engineering-readiness findings (severity, confidence, evidence) |
 | GET | `/analyses/{id}/architecture`, `/architecture/history`, `/architecture/drift` | architecture summary, snapshots, drift between commits |
@@ -55,6 +59,7 @@ All application routes live under `/api/v1`, are JSON, and return errors as `{"e
 |---|---|---|
 | POST | `/api/v1/pr-reviews` | review a same-repository PR URL against its base |
 | GET | `/api/v1/pr-reviews`, `/pr-reviews/{id}`, `/pr-reviews/{id}/markdown` | list, detail, Markdown export |
+| DELETE | `/api/v1/pr-reviews/{id}` | remove a saved review (owner only) |
 
 ## Administration (Admin)
 | Method | Path | Purpose |

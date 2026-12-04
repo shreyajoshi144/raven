@@ -103,7 +103,7 @@ dispatch `docs_explain` → poll → dispatch `docs_assemble` → poll → `comp
 - Failures end in `/fail` with a restricted code set; n8n cannot inject free-text messages.
 
 ## 4. Public API
-All application routes are under `/api/v1`, use a session cookie plus a CSRF token on mutations, and are ownership-checked. The complete list of 67 routes, their authentication level and the limits that apply is the single source of truth in **[API.md](../API.md)**; it is not repeated here so the two cannot drift.
+All application routes are under `/api/v1`, use a session cookie plus a CSRF token on mutations, and are ownership-checked. The complete list of 73 routes, their authentication level and the limits that apply is the single source of truth in **[API.md](../API.md)**; it is not repeated here so the two cannot drift.
 
 Internal (n8n only, `X-Internal-Secret`, rejects a browser `Origin`): `…/analysis-jobs/{id}/dispatch | stage-result | complete | fail | status`, `/qa/retrieve`, `/qa/answer`, plus `GET /internal/v1/metrics` (Prometheus text).
 

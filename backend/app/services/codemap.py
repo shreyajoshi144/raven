@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.models import CodeEdge, CodeNode
 from app.services.areas import AREAS, area_of, group_files
+from app.services.project_guide import entry_points, load
 from app.services.flow import LIFT_RELATIONS, SERVICE_DIRS
 
 
@@ -65,10 +66,10 @@ def build_map(db: Session, analysis_id: uuid.UUID) -> dict[str, Any]:
         if mods[s.path].type != "test":
             indeg[t.path] += 1
     files, by_area = [], defaultdict(list)
+    entries = {e["path"] for e in entry_points(load(db, analysis_id))}
     for p, n in mods.items():
         meta = n.meta or {}
-        role = "test" if n.type == "test" else "frontend" if meta.get("web") else "entry" if any(str(r.get("reason", "")).startswith("creates FastAPI app")
-                                                                                                 for r in meta.get("entry_reasons", [])) else \
+        role = "test" if n.type == "test" else "frontend" if meta.get("web") else "entry" if p in entries else \
             "router" if counts[p]["routes"] else "model" if counts[p]["models"] else "worker" if counts[p]["workers"] else \
             "service" if ({x.lower() for x in PurePosixPath(p).parts[:-1]} & SERVICE_DIRS or indeg[p] >= 3) else "module"
         area = area_of(p, role, bool(meta.get("web")))

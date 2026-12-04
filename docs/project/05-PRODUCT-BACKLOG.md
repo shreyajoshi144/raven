@@ -11,7 +11,7 @@
 | ID | Item | Priority | Size | Status | Requirement / risk | Notes |
 |---|---|---|---|---|---|---|
 | B-01 | Produce one successful live AI answer; run the benchmark with the judge and set AI-quality floors | Must | S | Blocked: LLM account has no credit | FR-08, NFR-03 · R-02 | The opt-in `eval-live` workflow already exists |
-| B-02 | Record a green GitHub Actions run | Must | XS | Open: first run failed at lint, fixed in `1021a57` | NFR-10 · R-16 | Push, then read the run |
+| B-02 | Record a green GitHub Actions run | Must | XS | **Done** 2026-11-25: green on `b833e08` | NFR-10 · R-16 | Push, then read the run |
 | B-03 | Recreate the running local stack from the from-scratch image | Should | XS | Open | NFR-08 · R-12 | The running images were layered during a network outage |
 | B-04 | Hosted demo: small server, HTTPS, low spend limits | Should | M | Open | NFR-07 · R-20 | Needs a domain and a server |
 | B-05 | Send and receive real verification and reset emails | Should | S | Open | FR-11 · R-08 | Needs an SMTP provider |

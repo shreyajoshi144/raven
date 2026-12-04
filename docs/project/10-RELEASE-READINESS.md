@@ -11,18 +11,18 @@ Two releases are assessed: **A, the public repository and local demonstration** 
 | Area | Check | Status | Evidence |
 |---|---|:-:|---|
 | Functionality | All Must and Should requirements delivered | ✅ | [Traceability](09-TRACEABILITY-MATRIX.md) |
-| Quality | 490 tests pass; lint clean; benchmark 22 of 22 | ✅ | [QA report §3](08-QA-REPORT.md) |
+| Quality | 515 tests pass; lint clean; benchmark 22 of 22 | ✅ | [QA report §3](08-QA-REPORT.md) |
 | Quality | No high-severity defect open | ✅ | [Defect log](08-QA-REPORT.md#6-defect-log) |
 | Build | Image builds from scratch | ✅ | 2026-11-25, exit 0 |
 | Data safety | Backups before migrations; migrations reversible | ✅ | Dumps before `0005`, `0007`, `0008` |
 | Security | Strict CSP and headers; CSRF; SSRF-safe; no code execution; secrets never committed | ✅ | `test_security_api.py`; secret scan of the repository found no real secrets |
 | Documentation | Complete, consistent, checked by script | ✅ | `scripts/check_docs.py` |
 | Repository | Connected to GitHub; no licence file by decision | ✅ | [D-14](07-DECISION-LOG.md) |
-| CI | Green run recorded | ⚠️ | First run failed at lint; fixed in `1021a57`; push and confirm (B-02) |
+| CI | Green run recorded | ✅ | Green on `b833e08` |
 | AI | One successful live answer | ⬜ | Blocked: no LLM credit (B-01) |
 | Usability | Tested with real users | ⬜ | B-09 |
 
-**Decision for Release A: GO**, with the three conditions stated honestly wherever the project is described: no live AI answer yet, CI not yet green, no user testing.
+**Decision for Release A: GO**, with the three conditions stated honestly wherever the project is described: no live AI answer yet and no user testing.
 
 ## Release B: hosted public instance
 | Area | Check | Status | Notes |

@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Request, Response
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 
 from app.api.deps import CSRF_COOKIE, SESSION_COOKIE, CurrentAuth, CurrentUser, DB, check_origin
 from app.core.config import get_settings
 from app.core.errors import ApiError
-from app.models import User, utcnow
-from app.schemas.api import CodeBody, DisableMfaBody, EmailBody, LoginBody, MfaLoginBody, RegisterBody, ResetPasswordBody, TokenBody
+from app.models import User, UserSession, utcnow
+from app.schemas.api import ChangePasswordBody, CodeBody, DeleteAccountBody, DisableMfaBody, EmailBody, LoginBody, MfaLoginBody, PasswordBody, RegisterBody, ResetPasswordBody, TokenBody
 from app.services import accounts
 from app.services.jobs import audit
 from app.services.security import (
@@ -68,6 +68,7 @@ def login(body: LoginBody, request: Request, response: Response, db: DB) -> dict
     ip = _client_ip(request)
     rate_limit(db, "login", f"{ip}:{email}", s.login_max_attempts, s.login_window_seconds)
     rate_limit(db, "login_ip", ip, s.login_max_attempts * 5, s.login_window_seconds)
+    rate_limit(db, "login_account", email, s.login_max_attempts * 10, s.login_window_seconds)  # holds even if the client address is forged
     user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
     ok = verify_password(user.password_hash if user else None, body.password)
     if not ok or user is None:
@@ -155,7 +156,8 @@ def forgot_password(body: EmailBody, request: Request, db: DB) -> dict:
         accounts.send_reset_email(db, user)
         audit(db, "auth.forgot_password", actor=user, resource_type="user", resource_id=user.id, request_id=request.state.request_id)
     db.commit()
-    return {"ok": True}
+    # server-level fact (identical for every address, so nothing is revealed about accounts): without SMTP no message can be sent
+    return {"ok": True, "email_enabled": bool(get_settings().smtp_host) or not get_settings().is_production}
 
 
 @router.post("/auth/reset-password")
@@ -175,9 +177,10 @@ def reset_password(body: ResetPasswordBody, request: Request, db: DB) -> dict:
 
 
 @router.post("/auth/2fa/setup")
-def mfa_setup(user: CurrentUser, db: DB) -> dict:
+def mfa_setup(body: PasswordBody, user: CurrentUser, db: DB) -> dict:
     if user.totp_enabled:
         raise ApiError("MFA_STATE")
+    _recheck_password(db, user, body.password, "mfa_setup")
     user.totp_secret = accounts.new_totp_secret()
     user.totp_last_step = None
     db.commit()
@@ -210,6 +213,46 @@ def mfa_disable(body: DisableMfaBody, request: Request, user: CurrentUser, db: D
     user.totp_enabled, user.totp_secret, user.totp_last_step = False, None, None
     audit(db, "auth.2fa_disable", actor=user, resource_type="user", resource_id=user.id, request_id=request.state.request_id)
     db.commit()
+    return {"ok": True}
+
+
+def _recheck_password(db, user: User, password: str, bucket: str) -> None:
+    rate_limit(db, bucket, str(user.id), 10, 900)
+    if not verify_password(user.password_hash, password):
+        db.commit()  # keep the failed attempt in the limiter
+        raise ApiError("INVALID_CREDENTIALS", "That password is not correct.", status=403)
+
+
+@router.post("/auth/change-password")
+def change_password(body: ChangePasswordBody, request: Request, response: Response, auth: CurrentAuth, db: DB) -> dict:
+    user = auth.user
+    _recheck_password(db, user, body.current_password, "change_password")
+    validate_password(body.new_password)
+    if body.new_password == body.current_password:
+        raise ApiError("VALIDATION_ERROR", "Choose a password different from the current one.")
+    user.password_hash = hash_password(body.new_password)
+    # every existing session ends (including any a thief holds); this browser gets a fresh one
+    db.execute(update(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None)).values(revoked_at=utcnow()))
+    raw, _ = create_session(db, user)
+    audit(db, "auth.password_change", actor=user, resource_type="user", resource_id=user.id, request_id=request.state.request_id)
+    db.commit()
+    _set_cookies(response, raw)
+    return {"ok": True}
+
+
+@router.post("/auth/delete-account")
+def delete_account(body: DeleteAccountBody, request: Request, response: Response, auth: CurrentAuth, db: DB) -> dict:
+    user = auth.user
+    _recheck_password(db, user, body.password, "delete_account")
+    if body.confirm != "DELETE":
+        raise ApiError("VALIDATION_ERROR", "Type DELETE to confirm.")
+    if user.role == "admin" and db.execute(select(func.count()).select_from(User).where(User.role == "admin", User.disabled_at.is_(None))).scalar_one() <= 1:
+        raise ApiError("FORBIDDEN", "You are the only administrator. Make another account an administrator first.", status=403)
+    audit(db, "auth.account_delete", actor=None, resource_type="user", resource_id=user.id, request_id=request.state.request_id)
+    db.delete(user)  # analyses, chats, reviews, sessions and tokens cascade
+    db.commit()
+    response.delete_cookie(SESSION_COOKIE, path="/")
+    response.delete_cookie(CSRF_COOKIE, path="/")
     return {"ok": True}
 
 

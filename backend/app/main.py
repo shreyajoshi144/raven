@@ -44,9 +44,10 @@ def create_app() -> FastAPI:
             app.mount("/js", StaticFiles(directory=frontend / "js"), name="js")
             app.mount("/css", StaticFiles(directory=frontend / "css"), name="css")
 
-            @app.get("/legacy", include_in_schema=False)
-            def index_legacy() -> FileResponse:
-                return FileResponse(frontend / "index.html", headers={"Cache-Control": "no-cache"})
+            if not s.is_production:  # the old interface is a development aid only
+                @app.get("/legacy", include_in_schema=False)
+                def index_legacy() -> FileResponse:
+                    return FileResponse(frontend / "index.html", headers={"Cache-Control": "no-cache"})
     elif frontend.is_dir():
         app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="assets")
         app.mount("/js", StaticFiles(directory=frontend / "js"), name="js")

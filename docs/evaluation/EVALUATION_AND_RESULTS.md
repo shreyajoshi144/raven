@@ -10,16 +10,16 @@
 Benchmark scores (precision/recall against hand-labelled ground truth) now exist for the graph, readiness findings, change impact, retrieval and the retrieval-only Q&A fallback; see §2b and [AI_EVALUATION.md](AI_EVALUATION.md). **No AI-answer accuracy figure exists**: the live-model path and the LLM judge have not been run, and none is claimed.
 
 ## 1. Environment (latest pass, 2026-11-25)
-macOS (arm64) · Docker Desktop · Python 3.13 for the test and evaluation runs (the runtime image uses Python 3.12) · PostgreSQL 16 (container) · n8n 2.43.4 · an OpenAI-compatible LLM endpoint is configured but the account has **no credit**, so no live model answer was produced · a GitHub token is configured for the local stack.
+macOS (arm64) · Docker Desktop · Python 3.13 for the test and evaluation runs (the runtime image uses Python 3.12) · PostgreSQL 16 (container) · n8n 2.43.4 · an OpenAI-compatible LLM endpoint is configured but the account has **no credit**, so no live model answer was produced · the local stack has **no GitHub token**, so GitHub calls are limited to 60 an hour.
 
 ## 2. Automated tests — ✅ Verified
 | Suite | Command | Result |
 |---|---|---|
-| Backend (pytest, real PostgreSQL, schema via Alembic) | `cd backend && TEST_DATABASE_URL=… python -m pytest -q` | **490 passed, 1 skipped** (the opt-in DeepEval test) |
+| Backend (pytest, real PostgreSQL, schema via Alembic) | `cd backend && TEST_DATABASE_URL=… python -m pytest -q` | **515 passed, 1 skipped** (the opt-in DeepEval test) |
 | Same suite in the optional DeepEval virtualenv | `.venv-eval/bin/python -m pytest -q` | 📄 not re-run since 2026-11-01 |
 | Lint | `ruff check backend/app backend/tests backend/evals` | All checks passed (ruff 0.17.6) |
 | Frontend unit tests (no dependencies) | `node --test frontend/tests/*.test.mjs` | **9 passed** |
-| React shell checks | `cd web && npm test` · `npm run build` | **6 passed** · build OK |
+| React shell checks | `cd web && npm test` · `npm run build` | **7 passed** · build OK |
 | Frontend syntax | `node --check` on every `frontend/js/*.js` module | all pass |
 | Workflow generation | `python automation/n8n/build_workflows.py` then `git diff` | no diff; all 3 JSON files parse |
 
@@ -53,8 +53,11 @@ Backend tests by area (counted with `pytest --collect-only`, 2026-11-25; the fil
 | Map and review verdict | 7 | area classification, grouping, map endpoint, owner-only, verdict levels |
 | Secrets/filters | 6 | token/PEM/JWT redaction keeps line numbers |
 | Answer and embedding caches | 6 | hit across users, fallbacks never cached, disable switch |
+| Pre-deployment audit regressions | 7 | removed-function severity, plain validation messages, weak input rejection, PR not-found, config area, compose settings |
+| File and project explanation | 9 | launcher detection and ordered steps, code-derived descriptions, entry points, ownership, AI validation and cache |
+| Account management and review removal | 5 | change password, delete account, owner-only review removal, honest email status |
 | Monitoring | 6 | route labels, percentiles, bucket pruning, Prometheus auth |
-| **Total** | **490 (+1 opt-in, skipped)** | |
+| **Total** | **515 (+1 opt-in, skipped)** | |
 
 These tests use fakes for GitHub and the LLM (HTTP mock transports) and emulate n8n by issuing its exact internal calls.
 

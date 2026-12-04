@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FACTS = {"tests_passed": 490, "web_tests": 6, "legacy_tests": 9, "gates": 22}  # declared once here; the QA report is the narrative source
+FACTS = {"tests_passed": 515, "web_tests": 7, "legacy_tests": 9, "gates": 22}  # declared once here; the QA report is the narrative source
 errors: list[str] = []
 
 
@@ -124,7 +124,7 @@ for token in sorted(set(re.findall(r"`([\w./]+\.(?:py|mjs|jsx|yml|json|md))`", t
 
 # ---- 6. sprint ids --------------------------------------------------------------------------------------------------
 sprints = (ROOT / "docs/sprints/SPRINTS.md").read_text()
-for n in range(0, 17):
+for n in range(0, 18):
     if not re.search(rf"^## S{n}\b", sprints, re.M):
         err(f"docs/sprints/SPRINTS.md: no section for S{n}")
 

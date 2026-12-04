@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { get, post, ApiError } from '@legacy/api.js';
+import { get, post, del, ApiError } from '@legacy/api.js';
 import { go } from '../router.js';
 import { Badge, Card, ErrorBox, Skeleton, Spinner, useAsync } from '../components/ui.jsx';
 
@@ -7,6 +7,7 @@ const LEVEL = {
   review_closely: { kind: 'bad', icon: '!', label: 'Review closely' },
   review_normally: { kind: 'warn', icon: '?', label: 'Worth a careful read' },
   quick_look: { kind: 'ok', icon: '✓', label: 'Looks routine' },
+  not_checked: { kind: 'warn', icon: '–', label: 'Not checked' },
 };
 const RISK_TO_LEVEL = { high: 'review_closely', medium: 'review_normally', low: 'quick_look' };
 const GROUPS = [['Check first', ['high', 'critical'], 'These commonly break other code.'], ['Worth a look', ['medium'], 'Probably fine, but a reviewer should confirm.'], ['Minor', ['low'], 'Small observations.']];
@@ -47,7 +48,7 @@ function Review({ id }) {
   useEffect(() => { if (d?.status !== 'PENDING') return undefined; const t = setTimeout(q.reload, 4000); return () => clearTimeout(t); }, [d, q.reload]);
   if (q.loading && !d) return <Skeleton h={240} />;
   if (q.error) return <ErrorBox error={q.error} retry={q.reload} />;
-  if (d.status === 'FAILED') return <div className="banner bad" role="alert">Raven could not read one of the two versions of this pull request, so there is no review. Open your analyses to see why, or try again.</div>;
+  if (d.status === 'FAILED') return <div className="banner bad" role="alert"><div>Raven could not read one of the two versions of this pull request, so there is no review. Open your analyses to see why, then remove this one and try again. <button className="btn sm" type="button" onClick={async () => { await del(`/api/v1/pr-reviews/${id}`); go('/pr'); }}>Remove</button></div></div>;
   if (d.status === 'PENDING') return <Steps d={d} />;
   const r = d.review; const v = r.verdict || { level: RISK_TO_LEVEL[r.risk] || 'quick_look', reasons: [], summary: '' }; const L = LEVEL[v.level];
   const impact = r.predicted_impact;
@@ -57,7 +58,7 @@ function Review({ id }) {
         <div className="verdict-top">
           <span className="verdict-icon" aria-hidden="true">{L.icon}</span>
           <div className="stack"><div className="eyebrow">Review priority</div><h2>{L.label}</h2>{v.summary ? <p>{v.summary}</p> : null}</div>
-          <a className="btn sm" href={d.url} target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a>
+          <div className="row"><a className="btn sm" href={d.url} target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a><button className="btn sm danger" type="button" onClick={async () => { if (confirm('Delete this saved review? The two analyses it compared are kept.')) { try { await del(`/api/v1/pr-reviews/${id}`); go('/pr'); } catch (x) { alert(x.message); } } }}>Delete review</button></div>
         </div>
         {v.reasons.length ? <div className="stack"><h3>Why</h3><ul>{v.reasons.map((x) => <li key={x.kind}>{x.text}</li>)}</ul></div> : null}
         <p className="small muted verdict-note"><b>How to use this:</b> Raven reads the structure of the code (routes, imports, tests, what depends on what). It does not run the code or judge the logic, so another reviewer or an AI assistant may see things Raven cannot, and Raven may flag things a human would accept. Treat it as a map of where to look first, not a pass or fail.</p>
@@ -76,7 +77,7 @@ function Review({ id }) {
 
       <Card className="stack">
         <h2>Things to check</h2>
-        {!r.findings.length ? <p><Badge kind="ok">nothing found</Badge> Raven found no structural problems between these two versions.</p> : GROUPS.map(([title, sevs, hint]) => {
+        {v.level === 'not_checked' ? <p><Badge kind="warn">not checked</Badge> There was nothing for Raven to compare.</p> : !r.findings.length ? <p><Badge kind="ok">nothing found</Badge> Raven found no structural problems between these two versions.</p> : GROUPS.map(([title, sevs, hint]) => {
           const fs = r.findings.filter((f) => sevs.includes(f.severity)); if (!fs.length) return null; const low = title === 'Minor';
           return (<section key={title} className="stack"><div className="row spread"><h3>{title} <span className="muted">({fs.length})</span></h3>{low ? <button className="btn sm" type="button" onClick={() => setShowLow(!showLow)}>{showLow ? 'Hide' : 'Show'}</button> : <span className="small muted">{hint}</span>}</div>
             {!low || showLow ? <ul className="list-reset stack">{fs.map((f, i) => <Finding key={i} f={f} d={d} />)}</ul> : null}</section>);

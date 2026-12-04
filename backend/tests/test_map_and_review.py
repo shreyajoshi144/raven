@@ -8,7 +8,7 @@ def test_area_classification():
     assert area_of("app/api/routes/items.py") == "api" and area_of("app/models.py", "model") == "data"
     assert area_of("app/services/billing.py") == "logic" and area_of("app/workers/tasks.py") == "jobs" and area_of("app/utils.py") == "shared"
     assert area_of("app/api/x.py", "router") == "api"  # an analyser role wins over folder names
-    assert area_of("scripts/build.py", "entry") == "tools" and area_of("loadtests/x.py") == "tools" and area_of("app/main.py", "entry") == "api"
+    assert area_of("scripts/build.py", "entry") == "tools" and area_of("loadtests/x.py") == "tools" and area_of("app/main.py", "entry") == "start"
 
 
 def test_flat_project_file_names_carry_the_hint():

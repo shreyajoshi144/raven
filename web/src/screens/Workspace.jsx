@@ -33,6 +33,13 @@ export default function Workspace({ id, tab, query }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!a || !isActive(a.status)) return undefined; const t = setTimeout(load, 2500); return () => clearTimeout(t); }, [a, load]);
   const act = (fn, msg) => async () => { try { await fn(); load(); } catch (e) { setErr(e); } };
+  const [note, setNote] = useState(null); const [again, setAgain] = useState(false);
+  useEffect(() => { if (a) document.title = `${a.repository.full_name} · Raven`; return () => { document.title = 'Raven'; }; }, [a]);
+  const analyseAgain = async () => {  // analyses are pinned to one commit; this looks at the repository's newest one
+    setAgain(true); setNote(null); setErr(null);
+    try { const r = await post('/api/v1/analyses', { url: a.repository.url }); if (r.analysis_id === id) setNote('Already up to date: this is the newest commit on the default branch.'); else go(`/a/${r.analysis_id}`); } catch (e) { setErr(e); }
+    setAgain(false);
+  };
   if (err && !a) return <div className="page"><ErrorBox error={err} retry={load} /></div>;
   if (!a) return <div className="page"><Skeleton h={220} /></div>;
   const g = a.summary.graph; const Screen = SCREENS[tab === 'atlas' ? 'map' : tab]; const ready = a.graph_complete;
@@ -45,6 +52,8 @@ export default function Workspace({ id, tab, query }) {
             <div><h1>{a.repository.full_name}</h1></div>
             <div className="row">
               {isActive(a.status) ? <button className="btn sm" type="button" onClick={act(() => post(`/api/v1/analyses/${id}/cancel`))}>Cancel</button> : null}
+              {a.status === 'READY' ? <button className="btn sm" type="button" disabled={again} onClick={analyseAgain}>{again ? 'Checking…' : 'Check for new commits'}</button> : null}
+              {a.status === 'CANCELLED' || (a.status === 'FAILED' && !a.retry_eligible) ? <button className="btn sm primary" type="button" disabled={again} onClick={analyseAgain}>{again ? 'Starting…' : 'Run again'}</button> : null}
               {a.retry_eligible ? <button className="btn sm primary" type="button" onClick={act(() => post(`/api/v1/analyses/${id}/retry`))}>Retry</button> : null}
               <button className="btn sm danger" type="button" onClick={async () => { if (confirm('Delete this analysis and all of its stored data? This cannot be undone.')) { try { await del(`/api/v1/analyses/${id}`); go('/'); } catch (e) { setErr(e); } } }}>Delete</button>
             </div>
@@ -57,7 +66,9 @@ export default function Workspace({ id, tab, query }) {
           </div>
           {isActive(a.status) ? <div aria-live="polite"><Pipeline a={a} /><p className="small muted">{a.stage ? `${a.stage}… ` : ''}Elapsed {fmtDuration(a.elapsed_seconds)}.{a.status === 'RETRYING' ? ` Temporary error; retry ${a.retry_after ? 'around ' + fmtDate(a.retry_after) : 'scheduled'}.` : ''}</p></div> : null}
           {a.status === 'FAILED' ? <div className="banner bad" role="alert"><div><strong>Analysis failed. </strong>{a.error?.message} {a.retry_eligible ? 'Usually temporary; you can retry.' : ''}{a.error ? <span className="small"> (code {a.error.code})</span> : null}</div></div> : null}
-          {a.status === 'CANCELLED' ? <div className="banner">This analysis was cancelled.</div> : null}
+          {a.status === 'CANCELLED' ? <div className="banner">This analysis was cancelled before it finished, so there is nothing to show yet. Choose <b>Run again</b> to start over.</div> : null}
+          {note ? <div className="banner ok" role="status">{note}</div> : null}
+          {err && a ? <ErrorBox error={err} /> : null}
           {a.summary.partial ? <div className="banner warn"><div><strong>Partial analysis: </strong>{a.summary.partial_reasons.join('; ')}</div></div> : null}
           <nav className="tabs" aria-label="Analysis sections">
             {TABS.map(([k, n, label]) => { const on = k === 'overview' || ready;
@@ -66,7 +77,7 @@ export default function Workspace({ id, tab, query }) {
         </div>
       </div>
       <div className="page">
-        {tab === 'overview' || !Screen ? <Overview a={a} /> : !ready ? <div className="card empty"><Spinner label="Waiting for the code graph…" /></div> : <Screen key={`${id}:${tab}`} a={a} query={query} />}
+        {a.status === 'CANCELLED' || (a.status === 'FAILED' && !ready) ? null : tab === 'overview' || !Screen ? <Overview a={a} /> : !ready ? <div className="card empty"><Spinner label="Waiting for the code graph…" /></div> : <Screen key={`${id}:${tab}`} a={a} query={query} />}
       </div>
     </>
   );

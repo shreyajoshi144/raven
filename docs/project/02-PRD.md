@@ -50,6 +50,7 @@ Priority uses MoSCoW. Status values: **Verified** (tests and observed), **Partia
 | FR-14 | Caching | Validated AI answers are reused for the same commit and question; question embeddings are reused; fallbacks are never cached | Could | Partial (never held a live answer) |
 | FR-15 | Monitoring | HTTP latency and error series, job and queue health, AI latency and fallback rate, and a Prometheus endpoint | Could | Verified |
 | FR-16 | Commit-aware and incremental analysis | Answers and findings carry their commit; a new commit reuses unchanged parsing; a full reindex is available; tenants are isolated | Should | Verified |
+| FR-18 | Understand any file and the project | Selecting a file explains what it does, its functions and classes, endpoints, settings and connections from its own code; the overview names the entry points, how to run the project and what each part is for; an optional AI walk-through is validated and cached | Must | Verified (AI walk-through with fakes only) |
 | FR-17 | Usage and cost accounting | Tokens and latency per answer; cost when list prices are configured | Could | Verified (unit level) |
 
 ## 5. Non-functional requirements
@@ -64,7 +65,7 @@ Priority uses MoSCoW. Status values: **Verified** (tests and observed), **Partia
 | NFR-07 | Operability | Health endpoints, JSON logs, backups, admin console, metrics | Verified locally |
 | NFR-08 | Portability | Docker Compose; image builds from scratch | Verified 2026-11-25 |
 | NFR-09 | Privacy | Owner-only access (foreign ids return 404); deleting an analysis cascades; evidence not retained after answering | Verified by tests |
-| NFR-10 | Maintainability | Lint clean; 490 tests; migrations; documentation checked by `scripts/check_docs.py`; CI green | Partial: CI run not yet green |
+| NFR-10 | Maintainability | Lint clean; 515 tests; migrations; documentation checked by `scripts/check_docs.py`; CI green | Verified |
 
 ## 6. What was cut and why
 | Cut | Reason |

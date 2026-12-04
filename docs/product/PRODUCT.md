@@ -11,6 +11,7 @@ Raven analyzes a **public GitHub repository at a pinned commit** with static ana
 
 | Capability | What the user gets | How trust is communicated |
 |---|---|---|
+| **Understand the project and any file** | What the repository is, where it starts and how it runs; every file explained in plain language: purpose, functions, classes, endpoints, settings, connections | Each sentence is marked as the authors' words or worked out from the code; nothing is executed; an AI walk-through is optional and labelled |
 | **Interactive Map** | The architecture first (Frontend, API & routes, Business logic, Data & models, Background jobs, Config, Shared code, Scripts & tooling, Tests, External packages); click a block to see its groups, then its files and what each depends on. The all-files graph is kept as the "Detailed file graph" | Every edge is `verified_static` (proven by syntax), `inferred` (heuristic) or `unresolved` (target unknown), with evidence lines |
 | **Codebase intelligence** | Per-route trace; source viewer; a 16-section onboarding guide; architecture snapshots and drift between commits | Every edge is `verified_static` (proven by syntax), `inferred` (heuristic) or `unresolved` (target unknown), with evidence lines |
 | **Engineering-readiness assessment** | Findings on testing, error handling, security, configuration, logging and maintainability, each with a recommendation and "how to verify" | Separate **severity** and **confidence**; finding *kind* (`observed`, `potential_risk`, `absence`, `coverage_gap`, `metric`); security findings are never labelled "confirmed" |
@@ -96,4 +97,4 @@ Docker Compose with optional profiles: Caddy HTTPS proxy, daily backup with hous
 The prioritised plan is in [Roadmap](../project/03-ROADMAP.md) and the backlog in [Product backlog](../project/05-PRODUCT-BACKLOG.md). Requirements and acceptance criteria are in the [PRD](../project/02-PRD.md).
 
 ## 7. Status
-Feature-complete for the scope in the PRD and verified on a local Docker Compose stack with real n8n (490 backend tests, 22 of 22 benchmark gates). Not done: a live model answer (no LLM credit), a public deployment, real email delivery and a green GitHub Actions run. The exact list is in the [QA report](../project/08-QA-REPORT.md) and the [project closure report](../project/11-PROJECT-CLOSURE-REPORT.md).
+Feature-complete for the scope in the PRD and verified on a local Docker Compose stack with real n8n (515 backend tests, 22 of 22 benchmark gates). Not done: a live model answer (no LLM credit), a public deployment, real email delivery and a green GitHub Actions run. The exact list is in the [QA report](../project/08-QA-REPORT.md) and the [project closure report](../project/11-PROJECT-CLOSURE-REPORT.md).

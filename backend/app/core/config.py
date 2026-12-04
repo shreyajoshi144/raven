@@ -127,7 +127,7 @@ class Settings(BaseSettings):
     # Testing hook: allow non-official GitHub host outside production only
     allow_custom_upstreams: bool = False
 
-    @field_validator("llm_price_input_per_mtok", "llm_price_output_per_mtok", mode="before")
+    @field_validator("llm_price_input_per_mtok", "llm_price_output_per_mtok", "daily_spend_usd", mode="before")
     @classmethod
     def _blank_price_is_unset(cls, v):  # Compose passes unset variables as ""
         return None if isinstance(v, str) and not v.strip() else v

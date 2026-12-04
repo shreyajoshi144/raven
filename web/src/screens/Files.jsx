@@ -5,6 +5,7 @@ import { fmtBytes, shortSha } from '@legacy/util.js';
 import { highlightLine } from '@legacy/highlight.js';
 import { go } from '../router.js';
 import { Badge, reasonText, ResolutionBadge, ErrorBox, Skeleton, useAsync } from '../components/ui.jsx';
+import FileGuide from '../components/FileGuide.jsx';
 
 const parseLine = (v) => { const m = /^(\d+)(?:-(\d+))?$/.exec(String(v || '')); return m ? [+m[1], +(m[2] || m[1])] : [0, 0]; };
 
@@ -37,6 +38,8 @@ function Viewer({ id, fileId, line }) {
         {f.explanation ? <p>{f.explanation}</p> : null}
       </section>
       {f.symbols.length ? <section><h3>Symbols</h3><div className="chips">{f.symbols.slice(0, 60).map((s) => <button key={s.id} className="chip" type="button" title={s.type} onClick={() => jump(s.start_line, s.end_line)}>{s.type === 'worker' ? s.name : `${s.name}:${s.start_line}`}</button>)}</div></section> : null}
+      <section className="card"><FileGuide id={id} path={f.path} onJump={(s, e) => jump(s, e)} /></section>
+      <h3>Source</h3>
       <Code file={f} line={line} />
       {rel('Imports', f.relationships.imports)}{rel('Imported by', f.relationships.imported_by)}{rel('Tests', f.relationships.tested_by)}{rel('Configuration', f.relationships.configured_by)}
     </div>

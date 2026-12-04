@@ -22,7 +22,7 @@ Raven takes a public GitHub FastAPI repository and returns an architecture map, 
 | O6 Portfolio-ready record | **Met** | This pack, consistent documentation, repository |
 
 ## 3. Scope
-**Delivered:** all 17 functional and 10 non-functional requirements in the [PRD](02-PRD.md) have an implementation and tests; 7 of the 27 are only partly verified.
+**Delivered:** all 18 functional and 10 non-functional requirements in the [PRD](02-PRD.md) have an implementation and tests; 6 of the 28 are only partly verified.
 **Cut on purpose:** running code, private repositories, other languages, an uncited chatbot, model-reported confidence, multi-model routing, SMS and WebAuthn login, scale infrastructure, posting to GitHub ([PRD §6](02-PRD.md#6-what-was-cut-and-why)).
 **Added during delivery (not in the first MVP):** commit-aware and incremental analysis, architecture drift, pull-request review, admin console, quotas, caches, monitoring, the architecture-first Map. Each was added after the previous milestone was verified, and each is traced to a requirement.
 
@@ -35,15 +35,15 @@ One person with an AI coding assistant. No paid infrastructure; everything ran o
 ## 6. Quality
 | Measure | Result |
 |---|---|
-| Backend tests | 490 passed, 1 opt-in skipped |
-| Frontend tests | 9 legacy + 6 React-shell passed |
+| Backend tests | 515 passed, 1 opt-in skipped |
+| Frontend tests | 9 legacy + 7 React-shell passed |
 | Benchmark gates | 22 of 22 |
-| Defects found and fixed | 21 ([log](08-QA-REPORT.md#6-defect-log)); 0 high-severity open |
+| Defects found and fixed | 27 ([log](08-QA-REPORT.md#6-defect-log)); 0 high-severity open |
 | Open documented limitations | listed in [LIMITATIONS](../LIMITATIONS.md) and the [backlog](05-PRODUCT-BACKLOG.md) |
 | Documentation consistency | checked by script |
 
 ## 7. Deliverables
-Application ([API](../API.md), worker, 3 workflows, React frontend, 8 migrations, 21 tables, 67 routes); evaluation harness and archived runs ([results](../evaluation/results)); deployment profiles ([DEPLOYMENT](../DEPLOYMENT.md)); documentation ([docs index](../README.md)); this management pack ([index](README.md)).
+Application ([API](../API.md), worker, 3 workflows, React frontend, 8 migrations, 21 tables, 73 routes); evaluation harness and archived runs ([results](../evaluation/results)); deployment profiles ([DEPLOYMENT](../DEPLOYMENT.md)); documentation ([docs index](../README.md)); this management pack ([index](README.md)).
 
 ## 8. Risks and issues at closure
 Six risks occurred and were handled or partly handled (R-01, R-12, R-14, R-15, R-16, R-19). Open: R-02 (live answer quality), R-15 (usability), R-16 (green CI), R-20 (no hosted instance). Full list: [risk register](06-RISK-REGISTER.md).
@@ -55,10 +55,10 @@ Six risks occurred and were handled or partly handled (R-01, R-12, R-14, R-15, R
 | No high-severity defect open | ✅ |
 | Documentation complete and consistent | ✅ |
 | Repository published | ✅ (push by the owner) |
-| CI green | ❌ not yet recorded (B-02) |
+| CI green | ✅ `b833e08` |
 | One live AI answer verified | ❌ blocked on LLM credit (B-01) |
 
-The project is **closed with conditions**: B-01 and B-02 are Must items that remain open, and are the first things to do.
+The project is **closed with conditions**: B-01 is the Must item that remains open, and is the first thing to do.
 
 ## 10. Lessons learned
 **What worked**

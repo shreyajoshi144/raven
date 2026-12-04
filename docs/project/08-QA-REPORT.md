@@ -28,16 +28,16 @@ macOS (arm64) · Docker Desktop · Python 3.13 for local runs (the runtime image
 ## 3. Results (2026-11-25)
 | Layer | Command | Result |
 |---|---|---|
-| Backend | `cd backend && python -m pytest -q` | ✅ **490 passed**, 1 skipped (the opt-in DeepEval test) |
+| Backend | `cd backend && python -m pytest -q` | ✅ **515 passed**, 1 skipped (the opt-in DeepEval test) |
 | Lint | `ruff check backend/app backend/tests backend/evals` | ✅ clean (ruff 0.17.6) |
 | Legacy frontend | `node --test frontend/tests/*.test.mjs` | ✅ 9 passed |
-| React shell | `cd web && npm test` and `npm run build` | ✅ 6 passed, build OK |
+| React shell | `cd web && npm test` and `npm run build` | ✅ 7 passed, build OK |
 | Workflows | `python automation/n8n/build_workflows.py`, then `git diff` | ✅ no diff |
 | Benchmark | `python -m evals run --suite smoke` | ✅ run `27e096d5db28`, **22 of 22 gates** |
 | Image build | `docker build -f infra/Dockerfile .` | ✅ built from scratch (exit 0) |
 | Local stack | `docker compose up -d` | ✅ api, worker, postgres, n8n healthy; migrations at head |
 | Documentation | `python scripts/check_docs.py` | ✅ links, naming and numbers consistent |
-| GitHub Actions | first run on the public repository | ❌ backend job failed at the lint step (DEF-19); fixed in `1021a57`; green run not yet recorded |
+| GitHub Actions | runs on every push | ✅ green on `b833e08` (first run failed at lint, DEF-19); changes after that commit run when pushed |
 | Live AI answers | `--sut live` or the Ask screen | ⬜ not run: no LLM credit |
 
 Backend tests by area are in [EVALUATION_AND_RESULTS §2](../evaluation/EVALUATION_AND_RESULTS.md) and by file in the [testing log](../testing/TESTING_LOG.md).
@@ -99,8 +99,15 @@ Severity is the owner's assessment at the time. "Found by" shows which check cau
 | DEF-20 | S15 | User feedback | Scroll zoomed the canvas instead of moving it, making navigation hard | Medium | Fixed |
 | DEF-21 | S15 | User feedback | All-files graph unreadable: 70 files and 321 connections with overlapping labels and edges | High | Fixed by the architecture-first Map (D-11) |
 
+| DEF-22 | S17 | Audit (real pull requests) | A removed function whose caller was edited but not updated was rated low, so the review said "Looks routine" (introduced by the DEF-16 fix) | High | Fixed + test |
+| DEF-23 | S17 | Audit | Compose did not pass the quota, rate-limit, cache or session settings to the containers, so operator values were ignored | High | Fixed + test |
+| DEF-24 | S17 | Audit (375 px) | "Sign out" was off-screen on phones; System and Admin links hidden | Medium | Fixed (browser check) |
+| DEF-25 | S17 | Audit (browser) | Empty or invalid forms showed raw validator text | Medium | Fixed + test |
+| DEF-26 | S17 | Audit (real pull requests) | Review file counts differed from GitHub with no explanation; missing pull request reported as "Repository not found"; `core/config.py` shown as business logic | Medium | Fixed + test |
+| DEF-27 | S17 | Audit (dependency scan and inputs) | Known vulnerabilities in `certifi` and `opentelemetry-api`; ten identical characters accepted as a password; markup accepted in email addresses | Low | Fixed + test |
+
 **Open, documented, not fixed:** re-exported names not linked; literal `getenv` fallbacks not reported as secret defaults; coarse partial parsing; lexical retrieval misses paraphrases ([LIMITATIONS](../LIMITATIONS.md), backlog B-19, B-08).
-**Pattern.** Of 21 defects, 1 was found by CI (DEF-19), 2 by user feedback (DEF-20, DEF-21) and 18 by running Raven against real services, a real repository or the labelled benchmark. None was found by reading code.
+**Pattern.** Of 27 defects, 1 was found by CI (DEF-19), 2 by user feedback (DEF-20, DEF-21) and 24 by running Raven against real services, a real repository or the labelled benchmark. None was found by reading code.
 
 ## 7. Not tested
 Live AI answer quality; real email delivery; public HTTPS; load and concurrency beyond unit tests; accessibility audit; non-Chromium browsers; penetration testing; usability with real users; Linux hosts. Each is in the [backlog](05-PRODUCT-BACKLOG.md) or the [risk register](06-RISK-REGISTER.md).
@@ -108,13 +115,13 @@ Live AI answer quality; real email delivery; public HTTPS; load and concurrency 
 ## 8. Exit criteria
 | Criterion | Target | Actual | Met |
 |---|---|---|:-:|
-| Backend tests | all pass | 490 pass, 1 opt-in skipped | ✅ |
+| Backend tests | all pass | 515 pass, 1 opt-in skipped | ✅ |
 | Lint | clean | clean | ✅ |
 | Benchmark gates | all pass | 22 of 22 | ✅ |
 | Known high-severity defects open | 0 | 0 | ✅ |
 | Migrations reversible and backed up | yes | yes (dumps before 0005, 0007, 0008) | ✅ |
 | From-scratch image build | succeeds | succeeds | ✅ |
-| CI pipeline | green run | first run failed, fixed, not yet green | ⚠️ |
+| CI pipeline | green run | green on `b833e08` | ✅ |
 | Live AI answer verified | one successful answer | none | ❌ |
 | Real users tested the UI | at least five | none | ❌ |
 

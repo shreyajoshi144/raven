@@ -8,12 +8,12 @@ Raven analyzes a **public GitHub Python/FastAPI repository at a pinned commit** 
 
 | | Verified in the latest pass, 2026-11-25 ([QA report](docs/project/08-QA-REPORT.md), [details](docs/evaluation/EVALUATION_AND_RESULTS.md)) |
 |---|---|
-| Backend tests | **490 passed, 1 skipped** (pytest, real PostgreSQL; run 2026-11-25) |
-| Frontend | React app built in Docker and served by the API; light workspace, Map node graph (pan, zoom, fit, minimap), admin console; **6 web + 9 legacy unit tests passed** (`npm test`, `node --test`). The earlier Playwright run predates the redesign and was not repeated |
-| Benchmark evaluation | graph routes P/R 1.000/1.000 · import edges P/R 1.000/0.990 · ORM recall 1.000 · readiness rule P/R 1.000/0.941, location P/R 1.000/0.944 · impact modules/routes recall 1.000/1.000 · citation validity 1.000 · retrieval span recall 0.608, hit@5 0.55 — 3 hand-labelled repos, retrieval-only, all gates passed (re-run 2026-11-25) ([details](docs/evaluation/AI_EVALUATION.md)) |
+| Backend tests | **515 passed, 1 skipped** (pytest, real PostgreSQL; run 2026-12-05) |
+| Frontend | React app built in Docker and served by the API; light workspace, Map node graph (pan, zoom, fit, minimap), admin console; **7 web + 9 legacy unit tests passed** (`npm test`, `node --test`). The earlier Playwright run predates the redesign and was not repeated |
+| Benchmark evaluation | graph routes P/R 1.000/1.000 · import edges P/R 1.000/0.990 · ORM recall 1.000 · readiness rule P/R 1.000/0.941, location P/R 1.000/0.944 · impact modules/routes recall 1.000/1.000 · citation validity 1.000 · retrieval span recall 0.608, hit@5 0.55 — 3 hand-labelled repos, retrieval-only, all gates passed (re-run 2026-12-05) ([details](docs/evaluation/AI_EVALUATION.md)) |
 | Full stack | Docker Compose up, all health checks 200, **3 workflows active in real n8n 2.43.4** |
 | End to end | `fastapi/full-stack-fastapi-template` analyzed to READY in 11.3 s (711 nodes, 1,603 edges, 23 routes) |
-| Not yet verified | A live model answer and AI-answer quality (the LLM account has no credit), a green GitHub Actions run (the first run failed on lint and was fixed in `1021a57`), a public HTTPS deployment, real SMTP delivery, load |
+| Not yet verified | A live model answer and AI-answer quality (the LLM account has no credit), a public HTTPS deployment, real SMTP delivery, load |
 
 ## Features
 - **Operations (admin console)** — role-based admin screen: users, analyses, failed jobs, LLM spend, audit log and a one-click abuse switch; per-user daily quotas (analyses, questions, tokens, spend) and per-route rate limits; commit-keyed answer cache and question-embedding cache; monitoring dashboard (latency percentiles, error rate, queue and AI health) and a Prometheus endpoint. See [Administration & operations](docs/ADMIN_AND_OPERATIONS.md).
@@ -99,7 +99,7 @@ createdb raven && export DATABASE_URL=postgresql://user:pass@localhost/raven
 cd backend && alembic upgrade head
 uvicorn app.main:app --reload &        # http://localhost:8000 (serves ../frontend)
 python -m app.workers.main &           # worker
-(cd web && npm install && npm run dev)  # React dev server on :5173, proxies /api to :8000; `npm run build` for dist (served via WEB_DIST_DIR). The previous vanilla UI stays at /legacy.
+(cd web && npm install && npm run dev)  # React dev server on :5173, proxies /api to :8000; `npm run build` for dist (served via WEB_DIST_DIR). The previous vanilla UI is served at /legacy outside production only.
 # n8n 2.x (Node >= 24) with the env vars from docs/N8N.md, then import automation/n8n/*.json
 ```
 
@@ -137,7 +137,7 @@ Project-management documents (charter, PRD, roadmap, milestones, backlog, risk r
 backend/app/{api,analysis,services,retrieval,workers,models,schemas,core}   (api/routes_admin.py, services/quotas.py, core/metrics.py: operations)   backend/migrations/   backend/tests/
 backend/evals/          evaluation harness + versioned benchmark (not part of the runtime image)
 web/                   React app (Vite, JSX, plain CSS), built into the API image
-frontend/{index.html,js,css,assets}   frontend/tests/   legacy UI at /legacy; js/ also supplies the graph engine and helpers to web/
+frontend/{index.html,js,css,assets}   frontend/tests/   legacy UI (/legacy, not in production); js/ also supplies the graph engine and helpers to web/
 automation/n8n/        workflow JSON + generator (build_workflows.py)
 infra/                 Dockerfile, n8n entrypoint
 docs/                  product/, architecture/, evaluation/, images/, reference docs

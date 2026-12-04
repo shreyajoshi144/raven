@@ -54,6 +54,8 @@ gantt
 | S14 | Recruiter documentation, portfolio guide, case study | 483 | API, configuration, operations docs |
 | S15 | Architecture-first Map, plain-language PR review, fewer false alarms | 489 | Users could not read the old canvas; PR review contradicted another reviewer |
 | S16 | Public repository, CI fix, project-management pack | 490 | Repository connected; first CI run failed on lint and was fixed |
+| S17 | Pre-deployment audit | 497 | Six defect groups found by running the product, and fixed |
+| S18 | Understand any file and the project | 503 | Entry points and per-file explanations |
 
 ## S0 — MVP
 **Goal:** a developer pastes a public GitHub repo and gets an evidence-backed map.
@@ -140,3 +142,15 @@ Feedback from reviewing the product on a real repository: the canvas was hard to
 
 ## S16 — Public repository, CI and project-management pack (2026-11-25)
 Repository connected to GitHub and the earlier prototype's files replaced (history kept); first GitHub Actions run failed at lint and was fixed (`1021a57`); this project-management pack and a documentation consistency check were added. See [project/README.md](../project/README.md).
+
+## S17 — Pre-deployment audit (2026-11-26)
+End-to-end audit on an isolated second stack: black-box API and security tests, real repositories and pull requests compared with GitHub, browser sweep at desktop and phone width, outage, backup-restore, dependency and configuration checks. Found and fixed DEF-22 to DEF-27, the most serious being a pull-request review that could say "Looks routine" for a change that breaks a caller. Backend tests 497. See the [QA report](../project/08-QA-REPORT.md).
+
+## S18 — Understand any file and the project (2026-11-27)
+Owner feedback on a real repository: the analysis missed that `start.py` starts the project, and a file showed only counts. Added a project guide (entry points, run steps, parts) and plain-language file explanations from the code itself, with an optional AI walk-through. Verified on the real repository.
+
+## S19 — Customer-journey audit (2026-12-04)
+Walked the product as a first-time user on an isolated stack. Fixed dead ends (stale analysis list, cancelled analyses, lost links after session expiry, no password change or account deletion, silent email failure). Backend tests 511.
+
+## S20 — Pre-deployment QA audit (2026-12-05)
+Third audit round on an isolated stack. Fixed server errors on malformed input, a misleading pull-request verdict, a sign-in limit bypass, unprotected two-factor setup, the old interface in production and low-contrast colours.
