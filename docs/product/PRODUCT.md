@@ -97,4 +97,4 @@ Docker Compose with optional profiles: Caddy HTTPS proxy, daily backup with hous
 The prioritised plan is in [Roadmap](../project/03-ROADMAP.md) and the backlog in [Product backlog](../project/05-PRODUCT-BACKLOG.md). Requirements and acceptance criteria are in the [PRD](../project/02-PRD.md).
 
 ## 7. Status
-Feature-complete for the scope in the PRD and verified on a local Docker Compose stack with real n8n (515 backend tests, 22 of 22 benchmark gates). Not done: a live model answer (no LLM credit), a public deployment, real email delivery and a green GitHub Actions run. The exact list is in the [QA report](../project/08-QA-REPORT.md) and the [project closure report](../project/11-PROJECT-CLOSURE-REPORT.md).
+Feature-complete for the scope in the PRD and verified on a local Docker Compose stack with real n8n (519 backend tests, 22 of 22 benchmark gates). Not done: a live model answer (no LLM credit), a public deployment, real email delivery and a green GitHub Actions run. The exact list is in the [QA report](../project/08-QA-REPORT.md) and the [project closure report](../project/11-PROJECT-CLOSURE-REPORT.md).

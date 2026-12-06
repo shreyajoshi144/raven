@@ -1,5 +1,7 @@
 # Deployment
 
+Free hosting without n8n: see [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
+
 ## Docker Compose (recommended)
 ```bash
 cp .env.example .env

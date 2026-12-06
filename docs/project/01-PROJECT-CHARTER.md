@@ -28,7 +28,7 @@ The success criteria for O2 are the gates in `backend/evals/thresholds/smoke.jso
 **Out of scope (cut on purpose; reasons in the [case study](../CASE_STUDY.md) and [decision log](07-DECISION-LOG.md)).** Running or tracing the analysed code; private repositories and GitHub sign-in; languages beyond Python; a free-form chatbot without citations; model-reported confidence; multi-model routing; SMS or WebAuthn login; load testing and scale infrastructure; posting comments to GitHub.
 
 ## 4. Deliverables
-The application (API, worker, three n8n workflows, React frontend), 8 database migrations, a benchmark and evaluation harness, 515 automated tests, Docker Compose deployment with proxy, backup and monitor profiles, and the documentation set in [docs/](../README.md) including this pack.
+The application (API, worker, three n8n workflows, React frontend), 8 database migrations, a benchmark and evaluation harness, 519 automated tests, Docker Compose deployment with proxy, backup and monitor profiles, and the documentation set in [docs/](../README.md) including this pack.
 
 ## 5. Timeline
 No fixed deadline or up-front schedule baseline was set. The work ran sprint by sprint from 2026-10-14 to 2026-11-25 (S0–S16). See [roadmap](03-ROADMAP.md) and [milestones](04-MILESTONES.md).

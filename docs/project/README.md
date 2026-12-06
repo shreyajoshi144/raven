@@ -22,7 +22,7 @@
 |---|---|---|
 | Duration | 2026-10-14 → 2026-11-25 (about 6 weeks), 17 sprints (S0–S16) | [SPRINTS.md](../sprints/SPRINTS.md) |
 | Requirements | 18 functional, 10 non-functional | [PRD](02-PRD.md) |
-| Backend tests | 515 passed, 1 opt-in test skipped (real PostgreSQL) | [QA report](08-QA-REPORT.md) |
+| Backend tests | 519 passed, 1 opt-in test skipped (real PostgreSQL) | [QA report](08-QA-REPORT.md) |
 | Frontend tests | 9 legacy + 7 React-shell tests passed | [QA report](08-QA-REPORT.md) |
 | Benchmark | 22 of 22 quality gates pass (3 hand-labelled repositories) | [evaluation results](../evaluation/results/2026-11-25-smoke-current/report.md) |
 | API | 73 routes, 21 database tables, 8 reversible migrations, 3 n8n workflows | [API.md](../API.md) |

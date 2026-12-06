@@ -11,7 +11,7 @@ Two releases are assessed: **A, the public repository and local demonstration** 
 | Area | Check | Status | Evidence |
 |---|---|:-:|---|
 | Functionality | All Must and Should requirements delivered | ✅ | [Traceability](09-TRACEABILITY-MATRIX.md) |
-| Quality | 515 tests pass; lint clean; benchmark 22 of 22 | ✅ | [QA report §3](08-QA-REPORT.md) |
+| Quality | 519 tests pass; lint clean; benchmark 22 of 22 | ✅ | [QA report §3](08-QA-REPORT.md) |
 | Quality | No high-severity defect open | ✅ | [Defect log](08-QA-REPORT.md#6-defect-log) |
 | Build | Image builds from scratch | ✅ | 2026-11-25, exit 0 |
 | Data safety | Backups before migrations; migrations reversible | ✅ | Dumps before `0005`, `0007`, `0008` |

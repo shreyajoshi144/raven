@@ -20,7 +20,7 @@ The full report, with defects, exit criteria and sign-off, is the [QA report](..
 
 | Layer | Command | Result |
 |---|---|---|
-| Backend, real PostgreSQL | `cd backend && python -m pytest -q` | ✅ **515 passed**, 1 skipped (the opt-in DeepEval test) |
+| Backend, real PostgreSQL | `cd backend && python -m pytest -q` | ✅ **519 passed**, 1 skipped (the opt-in DeepEval test) |
 | Lint | `ruff check backend/app backend/tests backend/evals` | ✅ clean (ruff 0.17.6) |
 | Legacy frontend modules | `node --test frontend/tests/*.test.mjs` | ✅ 9 passed |
 | React shell | `cd web && npm test` · `npm run build` | ✅ 7 passed · build OK |
@@ -35,7 +35,7 @@ The full report, with defects, exit criteria and sign-off, is the [QA report](..
 
 Earlier full-stack Playwright run (2026-11-01, before the redesign): 📄 not re-run.
 
-## Backend test map (515 + 1 opt-in)
+## Backend test map (519 + 1 opt-in)
 | Area | Files (tests) | What is proven |
 |---|---|---|
 | n8n/internal contract | `test_internal_contract` (91) | idempotent dispatch, duplicate callbacks, full 9×9 state-transition matrix, concurrency |

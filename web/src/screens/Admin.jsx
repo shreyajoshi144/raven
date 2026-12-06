@@ -44,7 +44,7 @@ const ms = (v) => (v == null ? '—' : v >= 1000 ? `${(v / 1000).toFixed(1)} s` 
 function Monitoring() {
   const q = useAsync(() => get('/api/v1/admin/monitoring'), []);
   return <Load q={q}>{(d) => { const h = d.http, j = d.jobs, w = d.queue, l = d.llm; return (<div className="stack-lg">
-    <div className="row"><span>Database {dot(d.services.database)}</span><span>Orchestrator (n8n) {dot(d.services.orchestrator)}</span>
+    <div className="row"><span>Database {dot(d.services.database)}</span><span>Orchestrator {dot(d.services.orchestrator)}</span>
       <span>Queue {dot(w.oldest_pending_seconds < 300 && !w.expired_leases)}</span><button className="btn sm" type="button" onClick={q.reload}>Refresh</button></div>
     <div className="stat-grid">
       <Chart title="Requests per minute" value={num(h.requests)} sub={`last ${h.window_minutes} min · ${h.scope}`} data={h.series.map((x) => x.n)} />

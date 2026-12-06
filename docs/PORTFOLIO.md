@@ -14,7 +14,7 @@ Hiring managers look for five things: **scale, accuracy, speed, quality discipli
 
 | Signal | Number | Where it comes from |
 |---|---|---|
-| Quality discipline | **515 automated tests** passing (≈4.8k lines of tests against ≈10.3k lines of backend), real PostgreSQL, 0 mocks of the database | `cd backend && python -m pytest -q` |
+| Quality discipline | **519 automated tests** passing (≈4.8k lines of tests against ≈10.3k lines of backend), real PostgreSQL, 0 mocks of the database | `cd backend && python -m pytest -q` |
 | Accuracy (graph) | **100 % precision and recall on 30 labelled routes; 99 % recall / 100 % precision on 100 import edges** across 3 benchmark repos | `python -m evals run --suite smoke` (run on 2026-11-25) |
 | Accuracy (analysis) | readiness rules **precision 1.00, recall 0.94** (17 labelled findings); change-impact **100 % recall on 38 affected routes and 27 modules**, 0 false positives | same run |
 | Trust | **100 % citation validity**: every cited path and line range exists (24 citations checked); answers carry a rule-based confidence label and separate *inferred* claims | same run |
@@ -29,7 +29,7 @@ Hiring managers look for five things: **scale, accuracy, speed, quality discipli
 - Engineered **grounded AI answers**: deterministic retrieval, schema-validated model output, citations checked against retrieved evidence, a rule-based confidence label, and automatic retrieval-only fallback when the model is unavailable, so the product never fabricates output.
 - Hardened for launch: Argon2id + TOTP 2FA, CSRF + origin checks, strict CSP and security headers, secret redaction, SSRF-safe GitHub access, DB-backed rate limits, **per-user daily quotas with a token/spend cap**, and an admin console with an abuse switch and audit log.
 - Cut repeat-question cost to zero model calls with a **commit-keyed answer cache** shared across users, and shipped an **operations dashboard** (latency percentiles, error rate, queue health, AI fallback rate) plus a Prometheus endpoint.
-- Wrote **515 tests** against a real PostgreSQL (state machine transition matrix, idempotent webhooks, concurrency, migrations) and ran the full stack in Docker with PostgreSQL as both state store and work queue (`FOR UPDATE SKIP LOCKED` leases).
+- Wrote **519 tests** against a real PostgreSQL (state machine transition matrix, idempotent webhooks, concurrency, migrations) and ran the full stack in Docker with PostgreSQL as both state store and work queue (`FOR UPDATE SKIP LOCKED` leases).
 
 ### Number formulas, if you adapt the sentence
 *Built **X** (what) for **Y** (who), which **verb + metric** (speed / accuracy / cost / scale) measured by **how** (benchmark, test count, load test).* Strong example: "…analysed a 23-route repo in 11.3 s and scored 1.00 route precision/recall on a 30-route labelled benchmark."

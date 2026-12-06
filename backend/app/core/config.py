@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     max_archive_uncompressed_bytes: int = 400 * 1024 * 1024
 
     # Orchestration
+    orchestrator: str = "n8n"  # "builtin" runs the same steps inside Raven, for hosts too small for n8n
     n8n_base_url: str = ""
     n8n_encryption_key: str = ""  # consumed by the n8n container; validated here for prod
     n8n_webhook_secret: str = ""  # app -> n8n
@@ -155,12 +156,10 @@ class Settings(BaseSettings):
             if not self.n8n_base_url:
                 self.n8n_base_url = "http://localhost:5678"
         else:
-            secrets = {
-                "APP_SECRET_KEY": self.app_secret_key,
-                "INTERNAL_SERVICE_SECRET": self.internal_service_secret,
-                "N8N_WEBHOOK_SECRET": self.n8n_webhook_secret,
-                "N8N_ENCRYPTION_KEY": self.n8n_encryption_key,
-            }
+            uses_n8n = self.orchestrator != "builtin"
+            secrets = {"APP_SECRET_KEY": self.app_secret_key, "INTERNAL_SERVICE_SECRET": self.internal_service_secret}
+            if uses_n8n:
+                secrets |= {"N8N_WEBHOOK_SECRET": self.n8n_webhook_secret, "N8N_ENCRYPTION_KEY": self.n8n_encryption_key}
             for name, value in secrets.items():
                 if not value:
                     problems.append(f"{name} is required in production")
@@ -171,7 +170,7 @@ class Settings(BaseSettings):
             non_empty = [v for v in secrets.values() if v]
             if len(set(non_empty)) != len(non_empty):
                 problems.append("APP_SECRET_KEY, INTERNAL_SERVICE_SECRET, N8N_WEBHOOK_SECRET and N8N_ENCRYPTION_KEY must all differ")
-            if not self.n8n_base_url:
+            if uses_n8n and not self.n8n_base_url:
                 problems.append("N8N_BASE_URL is required in production")
             if self.require_email_verification and not self.smtp_host:
                 problems.append("SMTP_HOST is required in production when REQUIRE_EMAIL_VERIFICATION is true")
@@ -186,6 +185,8 @@ class Settings(BaseSettings):
             problems.append("GITHUB_API_BASE_URL must be the official GitHub API")
         self.github_api_base_url = self.github_api_base_url.rstrip("/")
 
+        if self.orchestrator not in {"n8n", "builtin"}:
+            problems.append("ORCHESTRATOR must be one of: n8n, builtin")
         if self.llm_provider not in {"anthropic", "openai_compat"}:
             problems.append("LLM_PROVIDER must be one of: anthropic, openai_compat")
         if self.max_concurrent_analyses < 1:

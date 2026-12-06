@@ -1,0 +1,37 @@
+# Render Blueprint (free web service + external PostgreSQL such as Neon). n8n is replaced by the built-in orchestrator.
+# See docs/DEPLOY_RENDER.md. Values marked "sync: false" are typed into Render's dashboard and never committed.
+services:
+  - type: web
+    name: raven
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infra/Dockerfile
+    dockerContext: .
+    dockerCommand: sh render-start.sh
+    healthCheckPath: /health/live
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: ORCHESTRATOR, value: builtin }
+      - { key: APP_SECRET_KEY, generateValue: true }
+      - { key: INTERNAL_SERVICE_SECRET, generateValue: true }
+      - { key: DATABASE_URL, sync: false }
+      - { key: APP_BASE_URL, sync: false }
+      - { key: LLM_PROVIDER, value: openai_compat }
+      - { key: LLM_BASE_URL, value: "https://api.groq.com/openai" }
+      - { key: LLM_MODEL, value: "openai/gpt-oss-120b" }
+      - { key: LLM_API_KEY, sync: false }
+      - { key: GITHUB_TOKEN, sync: false }
+      - { key: SMTP_HOST, sync: false }
+      - { key: SMTP_PORT, value: "2525" }
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASSWORD, sync: false }
+      - { key: SMTP_FROM, sync: false }
+      # sized for 512 MB
+      - { key: MAX_CONCURRENT_ANALYSES, value: "1" }
+      - { key: MAX_PYTHON_FILES, value: "400" }
+      - { key: DB_POOL_SIZE, value: "3" }
+      - { key: DB_MAX_OVERFLOW, value: "4" }
+      - { key: WORKER_POLL_SECONDS, value: "2" }
+      - { key: ANALYSES_PER_HOUR, value: "5" }
+      - { key: DAILY_ANALYSES, value: "10" }
+      - { key: DAILY_QUESTIONS, value: "30" }

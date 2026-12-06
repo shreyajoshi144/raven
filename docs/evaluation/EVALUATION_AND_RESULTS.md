@@ -15,7 +15,7 @@ macOS (arm64) · Docker Desktop · Python 3.13 for the test and evaluation runs 
 ## 2. Automated tests — ✅ Verified
 | Suite | Command | Result |
 |---|---|---|
-| Backend (pytest, real PostgreSQL, schema via Alembic) | `cd backend && TEST_DATABASE_URL=… python -m pytest -q` | **515 passed, 1 skipped** (the opt-in DeepEval test) |
+| Backend (pytest, real PostgreSQL, schema via Alembic) | `cd backend && TEST_DATABASE_URL=… python -m pytest -q` | **519 passed, 1 skipped** (the opt-in DeepEval test) |
 | Same suite in the optional DeepEval virtualenv | `.venv-eval/bin/python -m pytest -q` | 📄 not re-run since 2026-11-01 |
 | Lint | `ruff check backend/app backend/tests backend/evals` | All checks passed (ruff 0.17.6) |
 | Frontend unit tests (no dependencies) | `node --test frontend/tests/*.test.mjs` | **9 passed** |
@@ -57,7 +57,7 @@ Backend tests by area (counted with `pytest --collect-only`, 2026-11-25; the fil
 | File and project explanation | 9 | launcher detection and ordered steps, code-derived descriptions, entry points, ownership, AI validation and cache |
 | Account management and review removal | 5 | change password, delete account, owner-only review removal, honest email status |
 | Monitoring | 6 | route labels, percentiles, bucket pruning, Prometheus auth |
-| **Total** | **515 (+1 opt-in, skipped)** | |
+| **Total** | **519 (+1 opt-in, skipped)** | |
 
 These tests use fakes for GitHub and the LLM (HTTP mock transports) and emulate n8n by issuing its exact internal calls.
 

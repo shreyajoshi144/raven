@@ -20,6 +20,11 @@ WEBHOOK_PATHS = {
 }
 
 
+def _builtin():
+    from app.services import builtin_orchestrator  # imported late: it depends on the job services, which depend on this module
+    return builtin_orchestrator
+
+
 class Orchestrator:
     def __init__(self, settings: Settings | None = None, transport: httpx.BaseTransport | None = None):
         self.s = settings or get_settings()
@@ -34,7 +39,9 @@ class Orchestrator:
                 "Content-Type": "application/json"}
 
     def trigger(self, workflow: str, payload: dict[str, Any]) -> bool:
-        """Fire-and-forget start of an orchestration workflow. Returns True when n8n accepted the call."""
+        """Fire-and-forget start of an orchestration workflow. Returns True when it was accepted."""
+        if self.s.orchestrator == "builtin":
+            return _builtin().start(workflow, payload, self.s)
         path = WEBHOOK_PATHS[workflow]
         try:
             with self._client(self.s.n8n_trigger_timeout_seconds) as c:
@@ -48,6 +55,8 @@ class Orchestrator:
 
     def run_qa(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Synchronous Q&A orchestration (webhook responds when the workflow finishes)."""
+        if self.s.orchestrator == "builtin":
+            return _builtin().answer_question(payload)
         try:
             with self._client(self.s.qa_workflow_timeout_seconds) as c:
                 r = c.post(f"/webhook/{WEBHOOK_PATHS['raven_codebase_qa']}", json=payload, headers=self._headers())
@@ -70,6 +79,8 @@ class Orchestrator:
         return data
 
     def health(self) -> dict[str, Any]:
+        if self.s.orchestrator == "builtin":
+            return {"reachable": True, "mode": "builtin"}
         try:
             with self._client(3.0) as c:
                 r = c.get("/healthz")

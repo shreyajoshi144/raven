@@ -35,7 +35,7 @@ One person with an AI coding assistant. No paid infrastructure; everything ran o
 ## 6. Quality
 | Measure | Result |
 |---|---|
-| Backend tests | 515 passed, 1 opt-in skipped |
+| Backend tests | 519 passed, 1 opt-in skipped |
 | Frontend tests | 9 legacy + 7 React-shell passed |
 | Benchmark gates | 22 of 22 |
 | Defects found and fixed | 27 ([log](08-QA-REPORT.md#6-defect-log)); 0 high-severity open |

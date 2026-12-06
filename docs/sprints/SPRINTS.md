@@ -154,3 +154,6 @@ Walked the product as a first-time user on an isolated stack. Fixed dead ends (s
 
 ## S20 — Pre-deployment QA audit (2026-12-05)
 Third audit round on an isolated stack. Fixed server errors on malformed input, a misleading pull-request verdict, a sign-in limit bypass, unprotected two-factor setup, the old interface in production and low-contrast colours.
+
+## S21 — Free hosting mode (2026-12-05)
+Added a built-in orchestrator and a Render configuration so the demo can run on a 512 MB free instance. Checked locally under that limit; not yet deployed.

@@ -65,7 +65,7 @@ Priority uses MoSCoW. Status values: **Verified** (tests and observed), **Partia
 | NFR-07 | Operability | Health endpoints, JSON logs, backups, admin console, metrics | Verified locally |
 | NFR-08 | Portability | Docker Compose; image builds from scratch | Verified 2026-11-25 |
 | NFR-09 | Privacy | Owner-only access (foreign ids return 404); deleting an analysis cascades; evidence not retained after answering | Verified by tests |
-| NFR-10 | Maintainability | Lint clean; 515 tests; migrations; documentation checked by `scripts/check_docs.py`; CI green | Verified |
+| NFR-10 | Maintainability | Lint clean; 519 tests; migrations; documentation checked by `scripts/check_docs.py`; CI green | Verified |
 
 ## 6. What was cut and why
 | Cut | Reason |

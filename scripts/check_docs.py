@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FACTS = {"tests_passed": 515, "web_tests": 7, "legacy_tests": 9, "gates": 22}  # declared once here; the QA report is the narrative source
+FACTS = {"tests_passed": 519, "web_tests": 7, "legacy_tests": 9, "gates": 22}  # declared once here; the QA report is the narrative source
 errors: list[str] = []
 
 

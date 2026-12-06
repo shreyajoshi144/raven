@@ -8,7 +8,7 @@ Raven analyzes a **public GitHub Python/FastAPI repository at a pinned commit** 
 
 | | Verified in the latest pass, 2026-11-25 ([QA report](docs/project/08-QA-REPORT.md), [details](docs/evaluation/EVALUATION_AND_RESULTS.md)) |
 |---|---|
-| Backend tests | **515 passed, 1 skipped** (pytest, real PostgreSQL; run 2026-12-05) |
+| Backend tests | **519 passed, 1 skipped** (pytest, real PostgreSQL; run 2026-12-05) |
 | Frontend | React app built in Docker and served by the API; light workspace, Map node graph (pan, zoom, fit, minimap), admin console; **7 web + 9 legacy unit tests passed** (`npm test`, `node --test`). The earlier Playwright run predates the redesign and was not repeated |
 | Benchmark evaluation | graph routes P/R 1.000/1.000 · import edges P/R 1.000/0.990 · ORM recall 1.000 · readiness rule P/R 1.000/0.941, location P/R 1.000/0.944 · impact modules/routes recall 1.000/1.000 · citation validity 1.000 · retrieval span recall 0.608, hit@5 0.55 — 3 hand-labelled repos, retrieval-only, all gates passed (re-run 2026-12-05) ([details](docs/evaluation/AI_EVALUATION.md)) |
 | Full stack | Docker Compose up, all health checks 200, **3 workflows active in real n8n 2.43.4** |

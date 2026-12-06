@@ -28,7 +28,7 @@ macOS (arm64) · Docker Desktop · Python 3.13 for local runs (the runtime image
 ## 3. Results (2026-11-25)
 | Layer | Command | Result |
 |---|---|---|
-| Backend | `cd backend && python -m pytest -q` | ✅ **515 passed**, 1 skipped (the opt-in DeepEval test) |
+| Backend | `cd backend && python -m pytest -q` | ✅ **519 passed**, 1 skipped (the opt-in DeepEval test) |
 | Lint | `ruff check backend/app backend/tests backend/evals` | ✅ clean (ruff 0.17.6) |
 | Legacy frontend | `node --test frontend/tests/*.test.mjs` | ✅ 9 passed |
 | React shell | `cd web && npm test` and `npm run build` | ✅ 7 passed, build OK |
@@ -115,7 +115,7 @@ Live AI answer quality; real email delivery; public HTTPS; load and concurrency 
 ## 8. Exit criteria
 | Criterion | Target | Actual | Met |
 |---|---|---|:-:|
-| Backend tests | all pass | 515 pass, 1 opt-in skipped | ✅ |
+| Backend tests | all pass | 519 pass, 1 opt-in skipped | ✅ |
 | Lint | clean | clean | ✅ |
 | Benchmark gates | all pass | 22 of 22 | ✅ |
 | Known high-severity defects open | 0 | 0 | ✅ |

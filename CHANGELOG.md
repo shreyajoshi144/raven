@@ -2,6 +2,11 @@
 
 Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md). Entries are newest first.
 
+## S21 — Free hosting mode (2026-12-05)
+- `ORCHESTRATOR=builtin` runs the analysis, documentation and question steps inside Raven, for hosts too small for n8n; n8n stays the default.
+- Render Blueprint and single-container start script; guide in [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md). Not yet deployed.
+- Backend tests: 519 passed, 1 skipped.
+
 ## S20 — Pre-deployment QA audit (2026-12-05)
 - A null character in input now returns a validation error instead of a server error; server errors carry a request ID; malformed JSON gets a readable message.
 - A pull request that changes no files Raven reads is shown as "Not checked", not "Looks routine".
