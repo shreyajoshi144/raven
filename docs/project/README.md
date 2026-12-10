@@ -32,4 +32,4 @@
 Raven was built before it was put in Git, so the GitHub history starts with one commit that holds the finished work. The real delivery trail is in these documents: [sprints](../sprints/SPRINTS.md) with dates, [changelog](../../CHANGELOG.md), dated database migrations, archived evaluation runs in [docs/evaluation/results](../evaluation/results), and the defect log in the [QA report](08-QA-REPORT.md). Work from this point on is tracked in commits and CI runs.
 
 ## What is not done
-Said once here and in every relevant document: no successful live AI answer yet (the LLM account has no credit), no hosted public deployment, real email delivery unconfirmed. See [release readiness](10-RELEASE-READINESS.md).
+Open items: no successful live AI-written answer yet and real email delivery unconfirmed. A [hosted demo](https://raven-8oqe.onrender.com) has been running since December 2026; the dated documents below describe the state when they were written. See [release readiness](10-RELEASE-READINESS.md).

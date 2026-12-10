@@ -2,6 +2,8 @@
 
 Raven analyzes a **public GitHub Python/FastAPI repository at a pinned commit** and gives a new developer an architecture map, an onboarding guide, an engineering-readiness report, change-impact analysis and source-grounded Q&A. Analysis is **static** (Python `ast`): the repository is never imported or executed. Every relationship states how it was established (`verified_static` · `inferred` · `unresolved`) and every claim links to file and line ranges.
 
+**Live demo: https://raven-8oqe.onrender.com** — free hosting, so the first visit after a quiet spell takes about a minute. The demo runs the same steps without n8n ([details](docs/DEPLOY_RENDER.md)). If no AI model is available, answers list the relevant source locations instead of written text.
+
 ![Raven architecture map](docs/images/map-01-architecture.png)
 
 **Stack:** React 18 (JSX) + Vite + plain CSS (the proven Map graph engine is reused from `frontend/js`) · FastAPI · PostgreSQL 16 (state **and** work queue) · SQLAlchemy/Alembic · Python worker · n8n (orchestration) · LLM provider, Anthropic or OpenAI-compatible (optional) · Docker Compose
@@ -13,7 +15,8 @@ Raven analyzes a **public GitHub Python/FastAPI repository at a pinned commit** 
 | Benchmark evaluation | graph routes P/R 1.000/1.000 · import edges P/R 1.000/0.990 · ORM recall 1.000 · readiness rule P/R 1.000/0.941, location P/R 1.000/0.944 · impact modules/routes recall 1.000/1.000 · citation validity 1.000 · retrieval span recall 0.608, hit@5 0.55 — 3 hand-labelled repos, retrieval-only, all gates passed (re-run 2026-12-05) ([details](docs/evaluation/AI_EVALUATION.md)) |
 | Full stack | Docker Compose up, all health checks 200, **3 workflows active in real n8n 2.43.4** |
 | End to end | `fastapi/full-stack-fastapi-template` analyzed to READY in 11.3 s (711 nodes, 1,603 edges, 23 routes) |
-| Not yet verified | A live model answer and AI-answer quality (the LLM account has no credit), a public HTTPS deployment, real SMTP delivery, load |
+| Hosted demo | Render + Neon over HTTPS, 2026-12-08: sign-up, two repositories analysed, source-cited answers, a pull-request review and account deletion |
+| Not yet verified | A successful live AI-written answer and AI-answer quality, real email delivery, load |
 
 ## Features
 - **Operations (admin console)** — role-based admin screen: users, analyses, failed jobs, LLM spend, audit log and a one-click abuse switch; per-user daily quotas (analyses, questions, tokens, spend) and per-route rate limits; commit-keyed answer cache and question-embedding cache; monitoring dashboard (latency percentiles, error rate, queue and AI health) and a Prometheus endpoint. See [Administration & operations](docs/ADMIN_AND_OPERATIONS.md).
