@@ -2,19 +2,19 @@
 
 Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md). Entries are newest first.
 
-## S21 — Free hosting mode (2026-12-05)
+## S21 — Free hosting mode
 - `ORCHESTRATOR=builtin` runs the analysis, documentation and question steps inside Raven, for hosts too small for n8n; n8n stays the default.
-- Render Blueprint and single-container start script; guide in [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md). Not yet deployed.
+- Render Blueprint and single-container start script; guide in [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md). Deployed to Render with Neon and checked live.
 - Backend tests: 519 passed, 1 skipped.
 
-## S20 — Pre-deployment QA audit (2026-12-05)
+## S20 — Pre-deployment QA audit
 - A null character in input now returns a validation error instead of a server error; server errors carry a request ID; malformed JSON gets a readable message.
 - A pull request that changes no files Raven reads is shown as "Not checked", not "Looks routine".
 - Sign-in has a per-account attempt cap that a forged client address cannot avoid; setting up two-factor requires the password.
 - `/legacy` is no longer served in production; darker text and accent colours; non-administrators opening the admin address see "not found".
 - Backend tests: 515 passed, 1 skipped. Web tests: 7.
 
-## S19 — Customer-journey audit (2026-12-04)
+## S19 — Customer-journey audit
 - Account: change password (signs out other devices), delete account with all data, show/hide password; the nav item is now "Account".
 - Analyses: the list refreshes while work is running; "Check for new commits" and "Run again" buttons; search when there are many; example repository on the empty state.
 - Pull requests: delete a saved or failed review.
@@ -22,14 +22,14 @@ Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md
 - Phone: System page no longer scrolls sideways.
 - Backend tests: 511 passed, 1 skipped. Web tests: 7.
 
-## S18 — Understand any file and the project (2026-11-27)
+## S18 — Understand any file and the project
 - Ask: when no AI model can answer, questions about database models, endpoints, entry points and environment variables are answered from the code, with citations and no repository prose. Workspace pages are centred.
 - Overview now explains what the project is, its entry points (launchers are recognised, including programs they start), how to run it, what every file is for, and the backend's endpoints.
 - Selecting a file (Map or Files) explains it from its own code; optional AI walk-through (validated line ranges, cached per commit, never for files with secret-like text).
 - Map gains a "Start here" area. Home page centred.
 - New endpoints: `project-guide`, `file-guide`, `file-guide/ai`. Backend tests: 506 passed, 1 skipped.
 
-## S17 — Pre-deployment audit fixes (2026-11-26)
+## S17 — Pre-deployment audit fixes
 - Pull-request review: a removed function still named by a surviving importer is high again (it could be rated "Looks routine"); the summary says which files Raven does not read; a missing pull request is reported as such.
 - Compose now passes quota, rate-limit, cache, session and SMTP TLS settings to the containers.
 - Phone header wraps so every link and Sign out are reachable; wide guide content scrolls inside itself.
@@ -38,20 +38,20 @@ Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md
 - Light-blue theme; dashboard label "Codebase intelligence".
 - Backend tests: 497 passed, 1 skipped.
 
-## S16 — Repository, CI and project-management pack (2026-11-25)
+## S16 — Repository, CI and project-management pack
 - Repository connected to GitHub; earlier prototype files replaced (history kept).
 - Fixed the CI lint failure (shared `ready` fixture moved to `conftest.py`); backend tests 490 passed, 1 skipped.
 - Added the project-management pack in `docs/project/` and `scripts/check_docs.py`, which checks links, naming and key numbers across the documentation.
 - Reconciled the existing documents with the current product.
 
-## S15 — Map and plain-language pull requests (2026-11-24)
+## S15 — Map and plain-language pull requests
 - **Map** (replaces the first view of the old graph): architecture first (Frontend, API & routes, Business logic, Data & models, Background jobs, Config, Shared code, Scripts & tooling, Tests, External packages), then the groups inside an area, then the files with what each depends on and what uses it. `GET /api/v1/analyses/{id}/map`. The old all-files graph is kept as "Detailed file graph".
 - **Canvas navigation**: scroll now moves the canvas; zoom is ⌘/Ctrl + scroll, a trackpad pinch or the +/- buttons. Connection labels only show when few connections are visible.
 - **Pull-request review** rewritten for first-time users: review priority with plain reasons, what the PR does, changes grouped by architecture area, "Things to check" with why each matters and whether it is proven or a guess, what else it could affect. Old reviews upgrade themselves on first open.
 - **Fewer false alarms**: removed or renamed tests are no longer "breaking public API"; a removed function is only high priority when other code still mentions it; new import cycles are medium.
 - "Atlas" is no longer used in the product, docs or URLs (`#/a/{id}/atlas` still redirects to the Map).
 
-## S13 — Operations and launch hardening (2026-11-07)
+## S13 — Operations and launch hardening
 - **Admin**: `users.role`, `disabled_at`/`disabled_reason`, per-user quota overrides, `admin_events` audit table (migration 0007). `/api/v1/admin/{overview,users,analyses,failures,spend,audit,monitoring}`, disable/enable and quota endpoints, `python -m app.admin_cli grant|revoke`, Admin screen. Disabled accounts cannot sign in; sessions are revoked.
 - **Quotas and rate limits**: daily analyses/questions/tokens/spend per user (`DAILY_*`), per-route read/write limits on all session routes (`RL_*`); `QUOTA_EXCEEDED` and `ACCOUNT_DISABLED` error codes.
 - **Caching**: commit-keyed answer cache and question-embedding cache, `chat_messages.cache_hit` (migration 0008), hit-rate and savings on the Overview tab, `ANSWER_CACHE_*` settings.
@@ -61,18 +61,18 @@ Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md
 - **Fix**: idempotency receipts are now namespaced by analysis id (a reused n8n execution id replayed another analysis's receipt and stalled dispatch).
 - Backend tests: 483 passed, 1 skipped at the end of S13.
 
-## S10 — PR intelligence and evaluation (2026-11-03)
+## S10 — PR intelligence and evaluation
 - `POST/GET /api/v1/pr-reviews[/{id}[/markdown]]`, Pull requests page, `GET /analyses/{id}/usage`, `python -m evals pr`. Migration 0006; optional `LLM_PRICE_*`.
 
-## S9 — Architecture intelligence (2026-11-03)
+## S9 — Architecture intelligence
 - Architecture snapshot, drift (new deps, cycles, boundary violations, coupling, complexity, breaking changes), history and predicted impact: `GET /analyses/{id}/architecture[/history|/drift]`, new Architecture tab. No migration.
 
-## S8 — Intelligence foundation (2026-11-02)
+## S8 — Intelligence foundation
 - Retrieval channels (`lexical`/`semantic`/`graph`) with `symbol` and `commit_sha` provenance; `commit_sha` on answers, citations and findings (migration 0005).
 - Incremental indexing against the owner's previous analysis (added/modified/deleted/renamed diff, parse and embedding reuse); `POST /analyses/{id}/reindex` for full rebuild.
 - Tenant-isolation, failure-consistency and no-LLM tests. See docs/sprints/UPGRADE_PLAN.md.
 
-## AI hardening: fallback model, semantic retrieval, versioning, injection suite (2026-11-01)
+## AI hardening: fallback model, semantic retrieval, versioning, injection suite
 - **Second provider + fallback:** `OpenAICompatProvider` (OpenAI-compatible `/v1/chat/completions`: OpenAI, vLLM, Ollama, LiteLLM) and `FallbackProvider`. With `LLM_FALLBACK_*` set, availability errors (503, 429, timeout, 401) on the primary fall back to the second model; bad output does not (the repair loop owns that). The answering model is recorded.
 - **Semantic retrieval (optional):** `EMBEDDINGS_*` (any OpenAI-compatible `/v1/embeddings`). Nodes are embedded after the graph stage (failures never fail an analysis); questions are matched by cosine similarity and merged below exact matches, labelled "related to…" so confidence never treats them as direct evidence. Unset = lexical only. Vectors live in `code_nodes.embedding` (deferred JSONB).
 - **Versioning:** every AI answer stores `model` and `prompt_version` (content hash of the prompt); shown in the Ask badge tooltip and in the API. Migration `0004`.
@@ -80,7 +80,7 @@ Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md
 - **Tests:** +25 (`test_llm_fallback`, `test_embeddings_retrieval`, `test_injection`). Benchmark smoke still 22/22 and deterministic.
 - **Not verified:** none of these four has run against a real model or embeddings endpoint.
 
-## Public sign-up readiness, React frontend, deploy profiles (2026-11-01)
+## Public sign-up readiness, React frontend, deploy profiles
 - **Accounts** (migration `0003`; stdlib only, no new backend dependency):
   - email verification: `POST /auth/verify-email`, `/auth/resend-verification`, enforced when `REQUIRE_EMAIL_VERIFICATION=true`;
   - password reset: `POST /auth/forgot-password`, `/auth/reset-password` (revokes all sessions);
@@ -92,7 +92,7 @@ Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md
 - **Fixed during verification**: compose required `RAVEN_DOMAIN` even with the proxy profile off; backup housekeeping used wrong table/column names.
 - **Tests**: `test_accounts.py` (15), a React-serving test, `web/tests/shell.test.mjs` (5); a full-stack browser run (details in EVALUATION_AND_RESULTS.md).
 
-## SEC-UNAUTH-MUTATION auth recognition (2026-11-01)
+## SEC-UNAUTH-MUTATION auth recognition
 - **Alias auth**: the parser records module-level `Name = Annotated[..., Depends(f)]` aliases (`dep_aliases`) and each handler's annotation names (`handler_annotations`). The graph resolves those names, locally or through imports, into the route's dependencies. Routes protected by `current_user: CurrentUser` now count as authenticated, and also gain `uses_dependency` edges.
 - **Superuser auth**: the auth-name pattern now includes `superuser`, so `Depends(get_current_active_superuser)` counts.
 - **Tests**: 2 regression tests in `tests/test_defect_fixes.py` (one failed before the fix; the other guards that a plain alias without `Depends` adds nothing). Smoke pins updated; 4 floors raised, none lowered.
@@ -101,7 +101,7 @@ Sprint labels (S8–S16) match [docs/sprints/SPRINTS.md](docs/sprints/SPRINTS.md
   - Retrieval MRR 0.353→0.366, hit@5 0.500→0.550.
   - **22/22 gates.**
 
-## Defect fixes found by the evaluation benchmark (2026-10-27)
+## Defect fixes found by the evaluation benchmark
 - **Parser compatibility** (`pyparse.parse_tolerant`): a `SyntaxError` no longer discards a whole file.
   - PEP 758 `except A, B:` (Python 3.14) is read as `except (A, B):`.
   - Any other unparseable top-level statement is blanked, and the rest is analysed with unchanged line numbers.

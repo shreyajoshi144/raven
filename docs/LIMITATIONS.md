@@ -3,7 +3,7 @@
 ## Not verified in the build environment
 1. **Real n8n — verified on Docker (UI integration pass).** n8n 2.43.4 in Compose imported all three workflows, `publish:workflow` activated them (`n8n list:workflow --active=true` lists all three), each production webhook answers `401` without the secret, and one real analysis ran end-to-end through them (analysis workflow → worker → documentation workflow → READY; Q&A through the Q&A workflow). Still unverified against real n8n: the AI branches (no LLM key was configured, so docs were PARTIAL and Q&A retrieval-only) and long Wait/retry loops under real GitHub failures.
 2. **Docker/Compose built and started** (Docker 29.7.2, macOS, arm64): migrate → api/worker/n8n healthy; `/health/live`, `/health/ready`, `/health/orchestrator` all 200. Not tested: Linux hosts, a TLS reverse proxy, restart/upgrade of existing volumes.
-3. **No successful live model answer has been produced.** The provider adapters were exercised against mock transports and a local HTTP fake; a real OpenAI-compatible endpoint was reached once and returned a quota error (no credit), which Raven handled by falling back to retrieval-only answers; the default model id `claude-sonnet-5-5` and the `anthropic-version` header are unverified against the live API.
+3. **No successful live model answer has been produced.** The provider adapters were exercised against mock transports and a local HTTP fake; a real OpenAI-compatible endpoint was reached once and returned a quota error, which Raven handled by falling back to retrieval-only answers; the default model id `claude-sonnet-5-5` and the `anthropic-version` header are unverified against the live API.
 4. **Live GitHub REST path** (repo lookup / HEAD SHA) was exercised against fakes only; the unauthenticated quota was exhausted from this environment. Set `GITHUB_TOKEN` for realistic use.
 
 ## Product limits
@@ -15,7 +15,7 @@
 10. LLM budget (80 calls) applies per documentation generation, not cumulatively across regenerations. One provider only.
 
 ## Operational limits
-11. Email verification, password reset and TOTP 2FA exist (2026-11-01) but real SMTP delivery and a real HTTPS domain have not been tested; no WebAuthn/SMS; registration is open unless `ALLOW_REGISTRATION=false`.
+11. Email verification, password reset and TOTP 2FA exist but real SMTP delivery and a real HTTPS domain have not been tested; no WebAuthn/SMS; registration is open unless `ALLOW_REGISTRATION=false`.
 12. Rate limits key on client IP (spoofable if proxy headers are not controlled).
 13. n8n workflows read the service secrets from the n8n environment, readable by anyone with n8n editor access; keep the editor private.
 14. `style-src 'unsafe-inline'` is required by Mermaid. The vendored Mermaid bundle is 3.5 MB.
@@ -26,7 +26,7 @@
 19. The Map lays out at most 200 files at once (default 70, most-connected first; narrow with the folder focus). The layered layout is a heuristic (longest-path layering + barycenter ordering): very dense graphs can have crossing edges. Edge routing is a single bezier per connection, not obstacle-avoiding.
 20. The workspace is a light theme only, by design; the landing and sign-in screens use a dark photographic background.
 
-## AI layer (2026-11-01)
+## AI layer
 Implemented but **never run against a real model or embeddings endpoint** (offline tests use fakes): fallback model / second provider, semantic retrieval, model + prompt versioning, and the prompt-injection suite. Specifically:
 - Semantic retrieval quality is unmeasured: the benchmark has not been run with embeddings configured, and similarity is compared in Python (fine for thousands of nodes, not for very large repositories; pgvector would be the next step).
 - The injection suite only exercises model behaviour in `--sut live` mode; offline it verifies the retrieval-only path and the scoring. It has 6 cases and is a regression check, not a security guarantee.
@@ -35,13 +35,13 @@ Implemented but **never run against a real model or embeddings endpoint** (offli
 
 ## Found by the AI evaluation benchmark
 Fixed, with regression tests:
-- 2026-10-27:
+-
   - unparseable newer syntax dropping whole files;
   - non-deterministic retrieval;
   - SQLModel `table=True` through a base class;
   - `os.getenv` flagged as "required at import";
   - line counts one too high.
-- 2026-11-01: `SEC-UNAUTH-MUTATION` not recognising superuser dependencies or auth through `Annotated` aliases such as `CurrentUser`.
+- `SEC-UNAUTH-MUTATION` not recognising superuser dependencies or auth through `Annotated` aliases such as `CurrentUser`.
 
 Still open:
 - **Partial parsing is coarse.** Syntax newer than Python 3.12 is recovered exactly only for PEP 758 `except A, B:`. Any other unsupported statement is left out at top-level granularity (a whole function or class), and the file is reported as partially parsed.
@@ -54,7 +54,7 @@ Still open:
 ## Added in analyzer 1.1.0 — known gaps
 - Health, Impact and the Q&A confidence/inferred display now have UI. The AI-answer-with-inferred-claims rendering was verified in the browser with a stubbed response only (no LLM key); the live stack produced retrieval-only answers.
 - Live GitHub compare/commits were called from the Docker stack (unauthenticated). The Anthropic API was not called.
-- `backend/tests/test_workflows.py` validates the workflows statically. GitHub Actions has run once on the public repository: the backend job failed at the lint step on 2026-11-24 (a test-fixture import issue, fixed in commit `1021a57`); a green run is not yet recorded.
+- `backend/tests/test_workflows.py` validates the workflows statically. GitHub Actions: the first run failed at lint (fixed in `1021a57`); later pushes have passed.
 - `e2e/browser_ui_basic.py`, `browser_full_flow.py` and `palette_audit.py` were not re-run in this pass (they need Playwright and the Linux paths in `e2e/up.sh`). The new CSS uses only existing palette variables.
 - Readiness is heuristic: reachability is not coverage; auth findings cannot see middleware/proxies; dependency CVEs and runtime behaviour are not assessed.
 - Frontend: no bundler aliases, no framework routing/state, no URL building across files; TS/JSX are scanned as text. Impact does not trace former dependents of deleted files.
@@ -65,5 +65,5 @@ Still open:
 - **Review priority is not a bug detector.** The pull-request review reads structure (routes, imports, tests, what depends on what); it does not run code or judge logic, and it can disagree with a human or AI reviewer. Findings are labelled proven (`verified_static`) or a best guess (`inferred`).
 - **Quotas.** Pull-request-review LLM tokens are not recorded per user, so they do not count toward the token or spend caps (the review still counts as an analysis). Read-route rate limits are counted in memory per API process; write limits are shared through PostgreSQL. Spend is computed from configured list prices, not provider invoices.
 - **Monitoring.** HTTP metrics live in memory per API process and reset on restart; there are no threshold alerts.
-- **Deployment.** The running local images were assembled by layering new code onto an earlier image while Docker could not reach PyPI; a from-scratch `docker build -f infra/Dockerfile .` succeeded on 2026-11-25, but the running stack has not been rebuilt from it.
+- **Deployment.** The running local images were assembled by layering new code onto an earlier image while Docker could not reach PyPI; a from-scratch `docker build -f infra/Dockerfile .` succeeded, but the running stack has not been rebuilt from it.
 - **No public deployment.** There is no hosted instance, real HTTPS certificate or real SMTP delivery.

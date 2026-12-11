@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Version / date | 1.0 · 2026-11-25 |
+| Version | 1.1 |
 | Tester | Shreya Joshi (with an AI coding assistant running the commands) |
-| Build under test | Repository at commit `1021a57` (local stack at migration 0008) |
+| Build under test | First pass at commit `1021a57`; later audits S17–S20 (local stack at migration 0008) |
 | Related | [PRD](02-PRD.md) · [Traceability matrix](09-TRACEABILITY-MATRIX.md) · [Testing log](../testing/TESTING_LOG.md) · [Evaluation results](../evaluation/EVALUATION_AND_RESULTS.md) |
 
 **Convention.** ✅ executed and observed in this pass · 📄 recorded in an earlier pass, not re-run · ⬜ never run. Nothing is claimed without one of these marks.
@@ -23,9 +23,9 @@ Raven is tested at five levels, from cheap to expensive:
 **Test data.** GitHub and the LLM are replaced by fakes (mock HTTP transports) in automated tests; n8n is emulated by issuing its exact internal calls. The benchmark uses 3 hand-labelled repositories, one of them the real `fastapi/full-stack-fastapi-template`.
 
 ## 2. Environment
-macOS (arm64) · Docker Desktop · Python 3.13 for local runs (the runtime image and CI use Python 3.12) · PostgreSQL 16 in a container · n8n 2.43.4 · no successful live model call (the OpenAI-compatible account has no credit).
+macOS (arm64) · Docker Desktop · Python 3.13 for local runs (the runtime image and CI use Python 3.12) · PostgreSQL 16 in a container · n8n 2.43.4 · no successful live model call (locally the account returned a quota error; the hosted demo's key was rejected).
 
-## 3. Results (2026-11-25)
+## 3. Results (latest recorded)
 | Layer | Command | Result |
 |---|---|---|
 | Backend | `cd backend && python -m pytest -q` | ✅ **519 passed**, 1 skipped (the opt-in DeepEval test) |
@@ -43,7 +43,7 @@ macOS (arm64) · Docker Desktop · Python 3.13 for local runs (the runtime image
 Backend tests by area are in [EVALUATION_AND_RESULTS §2](../evaluation/EVALUATION_AND_RESULTS.md) and by file in the [testing log](../testing/TESTING_LOG.md).
 
 ## 4. Benchmark results (run `27e096d5db28`, retrieval-only system under test)
-The system under test is Raven's retrieval-only path, so these measure the graph, readiness, impact, retrieval and citation checks, **not AI answer quality**. Baseline is the first recorded run (2026-10-26).
+The system under test is Raven's retrieval-only path, so these measure the graph, readiness, impact, retrieval and citation checks, **not AI answer quality**. Baseline is the first recorded run.
 
 | Capability | Metric | Baseline | Now | Labelled items |
 |---|---|---:|---:|---:|
@@ -63,13 +63,13 @@ Full report: [results/2026-11-25-smoke-current/report.md](../evaluation/results/
 ## 5. Manual and browser verification
 | Date | What was checked | Result |
 |---|---|---|
-| 2026-11-01 | Full-stack Playwright run: register, analyse, every tab, 2FA setup and login, recovery code, 375 px width | 📄 passed (before the redesign; not re-run) |
-| 2026-11-03 | Local deployment validation (S11): migrations 0005 and 0006 on the real database, API readiness, worker, PostgreSQL, n8n, analysis, retrieval-only Ask, Architecture, pull-request review | ✅ passed; one defect found (DEF-14) |
-| 2026-11-05 | Redesigned landing, sign-in and node-graph workspace: pan, zoom, fit, reset, selection, panels | ✅ observed |
-| 2026-11-07 | Admin Overview, Users and Monitoring; sign-in as admin | ✅ observed |
-| 2026-11-24 | Map: three levels, file detail panel, breadcrumbs, on a 280-file repository (127 routes); scroll pans and ⌘/Ctrl + scroll zooms on the detailed graph | ✅ observed; defects DEF-17, DEF-18, DEF-20 found |
-| 2026-11-24 | Pull-request review of a real merged pull request (121 changed files): verdict, areas, findings | ✅ observed; earlier version produced DEF-15, DEF-16 |
-| 2026-11-25 | Landing page and sign-in screens | ✅ observed |
+| | Full-stack Playwright run: register, analyse, every tab, 2FA setup and login, recovery code, 375 px width | 📄 passed (before the redesign; not re-run) |
+| | Local deployment validation (S11): migrations 0005 and 0006 on the real database, API readiness, worker, PostgreSQL, n8n, analysis, retrieval-only Ask, Architecture, pull-request review | ✅ passed; one defect found (DEF-14) |
+| | Redesigned landing, sign-in and node-graph workspace: pan, zoom, fit, reset, selection, panels | ✅ observed |
+| | Admin Overview, Users and Monitoring; sign-in as admin | ✅ observed |
+| | Map: three levels, file detail panel, breadcrumbs, on a 280-file repository (127 routes); scroll pans and ⌘/Ctrl + scroll zooms on the detailed graph | ✅ observed; defects DEF-17, DEF-18, DEF-20 found |
+| | Pull-request review of a real merged pull request (121 changed files): verdict, areas, findings | ✅ observed; earlier version produced DEF-15, DEF-16 |
+| | Landing page and sign-in screens | ✅ observed |
 Browser checks are manual and in Chromium only. Automated browser suites exist in `e2e/` but were not re-run for the redesigned UI (B-10).
 
 ## 6. Defect log

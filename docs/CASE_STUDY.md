@@ -22,7 +22,7 @@ Trust was the product, so I cut anything that would let an unverifiable claim in
 ## How I measured quality
 Quality is judged by a versioned benchmark of **3 hand-labelled repositories** with a stored baseline and pass/fail gates, run with no model and no network so results are repeatable.
 
-| What | Score (run 2026-11-25) | Labelled items |
+| What | Score () | Labelled items |
 |---|---|---|
 | Routes found | precision 1.00, recall 1.00 | 30 |
 | Import edges | precision 1.00, recall 0.99 | 100 |

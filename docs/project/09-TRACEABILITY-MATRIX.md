@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version / date | 1.0 · 2026-11-25 |
+| Version | 1.1 |
 | Related | [PRD](02-PRD.md) · [QA report](08-QA-REPORT.md) · [Architecture](../architecture/ARCHITECTURE_AND_WORKFLOWS.md) |
 
 Each requirement is traced to where it is implemented, the tests that prove it and its current status. Test files are in `backend/tests/` unless noted; component paths are relative to `backend/app/`. `scripts/check_docs.py` checks that every file named here exists.
@@ -41,7 +41,7 @@ Each requirement is traced to where it is implemented, the tests that prove it a
 | NFR-05 | Honesty | labels in `analysis/`, `services/qa.py`, `services/pr_review.py` | `test_qa_confidence.py`, `test_ui_contracts.py`, `test_chat.py` | Verified |
 | NFR-06 | Usability | `web/src/screens/` | Manual browser checks (QA report §5) | Partial: no usability test |
 | NFR-07 | Operability | `api/routes_health.py`, `core/logging.py`, `infra/`, admin console | `test_monitoring.py`; local stack health | Verified locally |
-| NFR-08 | Portability | `docker-compose.yml`, `infra/Dockerfile` | From-scratch build 2026-11-25 | Verified |
+| NFR-08 | Portability | `docker-compose.yml`, `infra/Dockerfile` | From-scratch build | Verified |
 | NFR-09 | Privacy | `services/jobs.py` (`get_owned_job`), delete cascades | `test_sprint1.py` (11 endpoints × other user → 404), `test_lifecycle.py` | Verified |
 | NFR-10 | Maintainability | `migrations/`, `scripts/check_docs.py`, `.github/workflows/ci.yml` | `test_recovery_migrations.py` (downgrade/upgrade), lint, documentation check | Verified |
 

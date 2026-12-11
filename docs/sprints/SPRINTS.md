@@ -2,37 +2,8 @@
 
 > Related: [Product](../product/PRODUCT.md) · [Architecture](../architecture/ARCHITECTURE_AND_WORKFLOWS.md) · [Evaluation](../evaluation/EVALUATION_AND_RESULTS.md) · [Testing log](../testing/TESTING_LOG.md)
 
-Reconstructed from the changelog, migration dates, file timestamps and the working record of each pass. Sprint 0–1 dates are approximate (from file timestamps); later sprints use migration dates, backup timestamps, the changelog and the working record. Test counts are the backend `pytest` totals recorded at the end of each sprint.
+Reconstructed from the changelog, migrations and the working record of each pass. Sprints are in the order they were done; exact dates were not tracked. Test counts are the backend `pytest` totals recorded at the end of each sprint.
 
-```mermaid
-gantt
-  title Raven delivery (2026)
-  dateFormat YYYY-MM-DD
-  axisFormat %b %d
-  section Foundation
-  S0 MVP (approx dates)                :done, s0, 2026-10-14, 5d
-  S1 Analyzer 1.1.0                    :done, s1, 2026-10-19, 1d
-  section Verification and UI
-  S2 UI integration and real n8n run   :done, s2, 2026-10-26, 1d
-  S3 Recruiter documentation           :done, s3, 2026-10-26, 1d
-  section Quality engineering
-  S4 AI evaluation framework           :done, s4, 2026-10-26, 1d
-  S5 Defect fixes                      :done, s5, 2026-10-27, 6d
-  section Productisation
-  S6 Sign-up, React UI, deploy profiles :done, s6, 2026-11-01, 1d
-  S7 Package and roadmap               :done, s7, 2026-11-01, 1d
-  section Intelligence upgrade
-  S8 Intelligence foundation           :done, s8, 2026-11-02, 1d
-  S9 Architecture intelligence         :done, s9, 2026-11-03, 1d
-  S10 PR intelligence and usage        :done, s10, 2026-11-03, 1d
-  section Launch preparation
-  S11 Local deployment validation      :done, s11, 2026-11-03, 1d
-  S12 UI redesign                      :done, s12, 2026-11-05, 1d
-  S13 Operations hardening             :done, s13, 2026-11-07, 1d
-  S14 Documentation and portfolio      :done, s14, 2026-11-23, 1d
-  S15 Map and plain-language PR review :done, s15, 2026-11-24, 1d
-  S16 Public repository, CI, PM pack   :active, s16, 2026-11-25, 1d
-```
 
 ## At a glance
 | Sprint | Goal | Backend tests at end | Headline result |
@@ -55,7 +26,10 @@ gantt
 | S15 | Architecture-first Map, plain-language PR review, fewer false alarms | 489 | Users could not read the old canvas; PR review contradicted another reviewer |
 | S16 | Public repository, CI fix, project-management pack | 490 | Repository connected; first CI run failed on lint and was fixed |
 | S17 | Pre-deployment audit | 497 | Six defect groups found by running the product, and fixed |
-| S18 | Understand any file and the project | 503 | Entry points and per-file explanations |
+| S18 | Understand any file and the project | 506 | Entry points and per-file explanations |
+| S19 | Customer-journey audit | 511 | Account controls and dead ends fixed |
+| S20 | Pre-deployment QA audit | 519 | Input errors, review verdict and sign-in limits fixed |
+| S21 | Free hosting mode | 519 | Built-in orchestrator; demo live on Render |
 
 ## S0 — MVP
 **Goal:** a developer pastes a public GitHub repo and gets an evidence-backed map.
@@ -94,7 +68,7 @@ Each fix has a regression test that failed first.
 **Verified:** full-stack browser run (register → analyze → every tab → 2FA setup and login → recovery code), backup **restore** with matching row counts, Caddy config validation.
 **Found and fixed by running it:** Compose required `RAVEN_DOMAIN` even with the proxy profile off; backup housekeeping used wrong table/column names; mobile overflow on logged-in pages.
 
-## S6 addendum — AI hardening and auth recognition (same day, 2026-11-01)
+## S6 addendum — AI hardening and auth recognition (same day)
 Second provider and fallback model, optional semantic retrieval, model and prompt versioning (migration `0004`), a prompt-injection suite, and the `SEC-UNAUTH-MUTATION` auth-recognition fix (S5 fix 5). Backend tests 403 → 428. See [CHANGELOG](../../CHANGELOG.md).
 
 ## S7 — Package and production-grade plan
@@ -114,46 +88,46 @@ flowchart LR
 Every defect above was found by *running* something against real data, not by reading code, which is the working method of the whole project.
 
 
-## S8 — Intelligence foundation (2026-11-02)
+## S8 — Intelligence foundation
 Hybrid retrieval with separable lexical, semantic and graph channels; `commit_sha` on answers, citations and findings (migration `0005`); incremental indexing against the owner's previous analysis; full reindex; tenant-isolation and no-LLM tests. Plan and evidence: [UPGRADE_PLAN](UPGRADE_PLAN.md).
 
-## S9 — Architecture intelligence (2026-11-03)
+## S9 — Architecture intelligence
 Per-commit architecture snapshot, drift between commits (new dependencies, import cycles, boundary violations, coupling, complexity, breaking changes), history and predicted impact; Architecture tab.
 
-## S10 — Pull-request intelligence and usage (2026-11-03)
+## S10 — Pull-request intelligence and usage
 Pull-request review from two analyses, `GET /analyses/{id}/usage` token/latency/cost accounting, migration `0006`, `python -m evals pr`.
 
-## S11 — Local deployment validation (2026-11-03)
+## S11 — Local deployment validation
 Goal: prove the whole stack before any public step. A database backup was taken, migrations `0005`/`0006` were applied to the real database, and API readiness, worker, PostgreSQL, n8n, analysis, retrieval-only Ask, Architecture and PR review were exercised. Backend tests: 462 passed, 1 skipped.
 **Found and fixed:** n8n reuses execution ids, so an idempotency receipt from one analysis was replayed for another and dispatch stalled for about 95 seconds; receipts are now namespaced by analysis id (regression test added).
 
-## S12 — UI redesign (2026-11-05)
+## S12 — UI redesign
 Cinematic landing and sign-in, light workspace, node-graph canvas with pan, zoom, fit, reset and minimap, floating contextual panels, compact top navigation. Browser-verified on the running stack; web tests 6 passed.
 
-## S13 — Operations hardening (2026-11-07)
+## S13 — Operations hardening
 Admin role, abuse switch and audit trail (migration `0007`); per-user daily quotas and per-route rate limits; commit-keyed answer cache and question-embedding cache (migration `0008`); monitoring dashboard and Prometheus endpoint; extra security headers. Backend tests 483. Details: [ADMIN_AND_OPERATIONS](../ADMIN_AND_OPERATIONS.md).
 
-## S14 — Documentation and portfolio (2026-11-23)
+## S14 — Documentation and portfolio
 API reference, configuration reference, operations guide, portfolio guide and case study; benchmark re-run (22 of 22 gates).
 
-## S15 — Map and plain-language PR review (2026-11-24)
+## S15 — Map and plain-language PR review
 Feedback from reviewing the product on a real repository: the canvas was hard to navigate (scroll did not pan), the all-files graph was unreadable, and the pull-request review said "high risk" while another reviewer disagreed.
 **Delivered:** architecture-first Map (areas → groups → files), scroll-to-pan canvas, rewritten pull-request page, and fixes for three false alarms (deleted tests counted as breaking API; removed functions that nothing used rated high; scripts classified as API).
 
-## S16 — Public repository, CI and project-management pack (2026-11-25)
+## S16 — Public repository, CI and project-management pack
 Repository connected to GitHub and the earlier prototype's files replaced (history kept); first GitHub Actions run failed at lint and was fixed (`1021a57`); this project-management pack and a documentation consistency check were added. See [project/README.md](../project/README.md).
 
-## S17 — Pre-deployment audit (2026-11-26)
+## S17 — Pre-deployment audit
 End-to-end audit on an isolated second stack: black-box API and security tests, real repositories and pull requests compared with GitHub, browser sweep at desktop and phone width, outage, backup-restore, dependency and configuration checks. Found and fixed DEF-22 to DEF-27, the most serious being a pull-request review that could say "Looks routine" for a change that breaks a caller. Backend tests 497. See the [QA report](../project/08-QA-REPORT.md).
 
-## S18 — Understand any file and the project (2026-11-27)
+## S18 — Understand any file and the project
 Owner feedback on a real repository: the analysis missed that `start.py` starts the project, and a file showed only counts. Added a project guide (entry points, run steps, parts) and plain-language file explanations from the code itself, with an optional AI walk-through. Verified on the real repository.
 
-## S19 — Customer-journey audit (2026-12-04)
+## S19 — Customer-journey audit
 Walked the product as a first-time user on an isolated stack. Fixed dead ends (stale analysis list, cancelled analyses, lost links after session expiry, no password change or account deletion, silent email failure). Backend tests 511.
 
-## S20 — Pre-deployment QA audit (2026-12-05)
+## S20 — Pre-deployment QA audit
 Third audit round on an isolated stack. Fixed server errors on malformed input, a misleading pull-request verdict, a sign-in limit bypass, unprotected two-factor setup, the old interface in production and low-contrast colours.
 
-## S21 — Free hosting mode (2026-12-05)
-Added a built-in orchestrator and a Render configuration so the demo can run on a 512 MB free instance. Checked locally under that limit; not yet deployed.
+## S21 — Free hosting mode
+Added a built-in orchestrator and a Render configuration so the demo can run on a 512 MB free instance. Checked locally under that limit, then deployed to Render with Neon and checked live.

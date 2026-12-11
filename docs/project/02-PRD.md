@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Product | Raven |
-| Version / date | 1.0 · 2026-11-25 |
+| Version | 1.1 |
 | Owner | Shreya Joshi |
 | Related | [Charter](01-PROJECT-CHARTER.md) · [Traceability](09-TRACEABILITY-MATRIX.md) · [Product description](../product/PRODUCT.md) |
 
@@ -21,7 +21,7 @@ Developers joining an unfamiliar codebase cannot quickly see how it fits togethe
 **Goals.** G1 a first-time user understands a repository without reading each file; G2 every claim is traceable; G3 quality is measured against labelled ground truth; G4 the platform is operable.
 **Non-goals.** Running the analysed code; private repositories; languages beyond Python; replacing a human reviewer; a general-purpose chatbot.
 
-| Metric | Target | Measured (2026-11-25) |
+| Metric | Target | Measured |
 |---|---|---|
 | Benchmark gates passing | all (22) | 22 of 22 |
 | Route detection (30 labelled routes) | precision and recall 1.00 | 1.00 / 1.00 |
@@ -63,7 +63,7 @@ Priority uses MoSCoW. Status values: **Verified** (tests and observed), **Partia
 | NFR-05 | Honesty | Nothing fabricated; every result labelled; limitations listed in the product and docs | Verified |
 | NFR-06 | Usability | Plain language; architecture before detail; first-time guidance | Partial: improved after feedback; no usability test |
 | NFR-07 | Operability | Health endpoints, JSON logs, backups, admin console, metrics | Verified locally |
-| NFR-08 | Portability | Docker Compose; image builds from scratch | Verified 2026-11-25 |
+| NFR-08 | Portability | Docker Compose; image builds from scratch | Verified |
 | NFR-09 | Privacy | Owner-only access (foreign ids return 404); deleting an analysis cascades; evidence not retained after answering | Verified by tests |
 | NFR-10 | Maintainability | Lint clean; 519 tests; migrations; documentation checked by `scripts/check_docs.py`; CI green | Verified |
 

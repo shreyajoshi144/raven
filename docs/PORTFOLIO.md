@@ -15,7 +15,7 @@ Hiring managers look for five things: **scale, accuracy, speed, quality discipli
 | Signal | Number | Where it comes from |
 |---|---|---|
 | Quality discipline | **519 automated tests** passing (≈4.8k lines of tests against ≈10.3k lines of backend), real PostgreSQL, 0 mocks of the database | `cd backend && python -m pytest -q` |
-| Accuracy (graph) | **100 % precision and recall on 30 labelled routes; 99 % recall / 100 % precision on 100 import edges** across 3 benchmark repos | `python -m evals run --suite smoke` (run on 2026-11-25) |
+| Accuracy (graph) | **100 % precision and recall on 30 labelled routes; 99 % recall / 100 % precision on 100 import edges** across 3 benchmark repos | `python -m evals run --suite smoke` () |
 | Accuracy (analysis) | readiness rules **precision 1.00, recall 0.94** (17 labelled findings); change-impact **100 % recall on 38 affected routes and 27 modules**, 0 false positives | same run |
 | Trust | **100 % citation validity**: every cited path and line range exists (24 citations checked); answers carry a rule-based confidence label and separate *inferred* claims | same run |
 | Speed | a real 711-node, 1,603-edge, 23-route repository (`fastapi/full-stack-fastapi-template`) analysed **end to end in 11.3 s** with no LLM calls | recorded in [evaluation/EVALUATION_AND_RESULTS.md](evaluation/EVALUATION_AND_RESULTS.md) |

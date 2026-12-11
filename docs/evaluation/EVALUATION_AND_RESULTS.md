@@ -3,27 +3,27 @@
 > Related: [Product](../product/PRODUCT.md) · [Architecture & Workflows](../architecture/ARCHITECTURE_AND_WORKFLOWS.md) · detailed logs: [TESTING.md](../TESTING.md), [LIMITATIONS.md](../LIMITATIONS.md)
 
 **How to read this report.** Every result is labelled:
-- ✅ **Verified** — executed in the latest pass (2026-11-25), output observed.
+- ✅ **Verified** — executed in the latest pass, output observed.
 - 📄 **Reported** — recorded in an earlier development pass ([TESTING.md](../TESTING.md) §1–3), not re-run in the latest pass.
 - ⬜ **Not verified** — implemented but never exercised against the real dependency.
 
 Benchmark scores (precision/recall against hand-labelled ground truth) now exist for the graph, readiness findings, change impact, retrieval and the retrieval-only Q&A fallback; see §2b and [AI_EVALUATION.md](AI_EVALUATION.md). **No AI-answer accuracy figure exists**: the live-model path and the LLM judge have not been run, and none is claimed.
 
-## 1. Environment (latest pass, 2026-11-25)
-macOS (arm64) · Docker Desktop · Python 3.13 for the test and evaluation runs (the runtime image uses Python 3.12) · PostgreSQL 16 (container) · n8n 2.43.4 · an OpenAI-compatible LLM endpoint is configured but the account has **no credit**, so no live model answer was produced · the local stack has **no GitHub token**, so GitHub calls are limited to 60 an hour.
+## 1. Environment (latest pass)
+macOS (arm64) · Docker Desktop · Python 3.13 for the test and evaluation runs (the runtime image uses Python 3.12) · PostgreSQL 16 (container) · n8n 2.43.4 · an OpenAI-compatible LLM endpoint is configured but the account returned a quota error, so no live model answer was produced · the local stack has **no GitHub token**, so GitHub calls are limited to 60 an hour.
 
 ## 2. Automated tests — ✅ Verified
 | Suite | Command | Result |
 |---|---|---|
 | Backend (pytest, real PostgreSQL, schema via Alembic) | `cd backend && TEST_DATABASE_URL=… python -m pytest -q` | **519 passed, 1 skipped** (the opt-in DeepEval test) |
-| Same suite in the optional DeepEval virtualenv | `.venv-eval/bin/python -m pytest -q` | 📄 not re-run since 2026-11-01 |
+| Same suite in the optional DeepEval virtualenv | `.venv-eval/bin/python -m pytest -q` | 📄 not re-run |
 | Lint | `ruff check backend/app backend/tests backend/evals` | All checks passed (ruff 0.17.6) |
 | Frontend unit tests (no dependencies) | `node --test frontend/tests/*.test.mjs` | **9 passed** |
 | React shell checks | `cd web && npm test` · `npm run build` | **7 passed** · build OK |
 | Frontend syntax | `node --check` on every `frontend/js/*.js` module | all pass |
 | Workflow generation | `python automation/n8n/build_workflows.py` then `git diff` | no diff; all 3 JSON files parse |
 
-Backend tests by area (counted with `pytest --collect-only`, 2026-11-25; the file-level map is in [testing/TESTING_LOG.md](../testing/TESTING_LOG.md)):
+Backend tests by area (counted with `pytest --collect-only`; the file-level map is in [testing/TESTING_LOG.md](../testing/TESTING_LOG.md)):
 
 | Area | Tests | Covers |
 |---|---:|---|
@@ -76,10 +76,10 @@ flowchart LR
 
 ## 2b. Benchmark evaluation — ✅ Verified (deterministic; retrieval-only system under test)
 `python -m evals run --suite smoke --repeats 3` on benchmark v1: 3 repositories, 1 of them the real `fastapi/full-stack-fastapi-template` backend; 27 questions; 5 impact scenarios. Runs:
-- baseline `ab282dbf401f` (2026-10-26): 22/22 gates;
-- after defect fixes 1–4, `ef5411364870` (2026-10-27): 21/22 gates;
-- after fix 5, `50744a933fd3` (2026-11-01): 22/22 gates under raised floors;
-- **current, `27e096d5db28` (2026-11-25): 22/22 gates, scores identical to 2026-11-01 (the suite is deterministic).**
+- baseline `ab282dbf401f`: 22/22 gates;
+- after defect fixes 1–4, `ef5411364870`: 21/22 gates;
+- after fix 5, `50744a933fd3`: 22/22 gates under raised floors;
+- **current, `27e096d5db28`: 22/22 gates, scores identical to the fix-5 run (the suite is deterministic).**
 
 Reports: [baseline](results/2026-10-26-smoke-retrieval-only/report.md), [fixes 1–4](results/2026-10-27-smoke-after-defect-fixes/report.md), [fix 5](results/2026-11-01-smoke-after-auth-fix/report.md), [current](results/2026-11-25-smoke-current/report.md). Detail: [AI_EVALUATION.md §9](AI_EVALUATION.md#9-results-baseline-and-after-each-round-of-defect-fixes).
 
@@ -134,8 +134,8 @@ Five defects found by the benchmark were fixed with regression tests. The fifth 
 | Live Anthropic API (AI explanations, AI answers, inferred-claim extraction) | Exercised only against mock transports. The "AI answer + inferred" UI was checked in the browser with a stubbed response. |
 | Answer quality of AI answers (correctness, key-fact recall, abstention, faithfulness, relevancy) | Not measured. The harness supports it (`--sut live`, DeepEval judge); it was not run because no API keys were available. DeepEval's metric classes were exercised offline with a scripted judge model (wiring only). |
 | Readiness / graph / impact accuracy beyond benchmark v1 | Measured only on 3 repositories (§2b); not a general estimate. |
-| GitHub Actions CI (including the evaluation smoke job and the opt-in `eval-live` workflow) | Executed once on the public repository (2026-11-24): the backend job failed at the lint step because of a test-fixture import issue, fixed in commit `1021a57`; a green run is not yet recorded. `eval-live` has never run. |
-| Public deployment, real HTTPS certificate, real SMTP delivery | Not done. A from-scratch image build succeeded (2026-11-25). |
+| GitHub Actions CI (including the evaluation smoke job and the opt-in `eval-live` workflow) | First run failed at lint, fixed in `1021a57`; later pushes have passed. `eval-live` has never run. |
+| Real SMTP delivery | Not done. A free hosted demo over HTTPS has run since December. A from-scratch image build succeeded. |
 | Linux Docker hosts, TLS proxy, upgrades of existing volumes | Not tested. |
 | Load / concurrency beyond unit tests; accessibility audit; non-Chromium browsers | Not tested. |
 

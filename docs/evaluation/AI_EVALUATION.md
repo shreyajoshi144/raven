@@ -145,9 +145,9 @@ If anything the judge needs is missing, the run continues with deterministic met
 - **Not assessed**: `SEC-SECRET-LIKE-CONTENT` on any repo (whether a test literal is "secret-like" is subjective), and `CFG-*` on the real repo (its settings come from pydantic `BaseSettings` and a root `.env` outside the vendored subset). Metric-type findings (`TEST-RATIO`, size metrics) are informational and never scored.
 
 ## 7. Thresholds and baselines
-- `thresholds/smoke.json` (CI gate): **regression floors equal to the values observed** for benchmark v1 (rounded down to two decimals). Set on 2026-10-26, raised on 2026-10-27 after the four defect fixes, and raised again on 2026-11-01 after the `SEC-UNAUTH-MUTATION` fix. Floors are only ever raised. They stop Raven getting worse; they are **not quality targets**.
+- `thresholds/smoke.json` (CI gate): **regression floors equal to the values observed** for benchmark v1 (rounded down to two decimals). Set, raised after the four defect fixes, and raised again after the `SEC-UNAUTH-MUTATION` fix. Floors are only ever raised. They stop Raven getting worse; they are **not quality targets**.
   - Invariants Raven enforces in code (structured output, citation validity) are gated at 1.0.
-  - Retrieval is deterministic since 2026-10-27, so its floors equal the observed values.
+  - Retrieval is deterministic, so its floors equal the observed values.
   - All 22 gates pass as of run `50744a933fd3`.
 - `thresholds/full.json`: only code-enforced invariants. **No AI-quality floor exists yet**, because there is no reviewed live-model baseline. Add floors from the first reviewed live run.
 - `baselines/v1-smoke.json`: compared on every smoke run (Δ column). A drop is flagged ⚠️; it fails the run only with `--fail-on-regression`.
@@ -161,10 +161,10 @@ If anything the judge needs is missing, the run continues with deterministic met
 
 ## 9. Results: baseline and after each round of defect fixes
 All runs: smoke suite, 3 repeats, **retrieval-only system under test (no LLM)**, benchmark v1 fingerprint `774e9bbd2a2b9fb5` (labels unchanged throughout).
-- **Baseline:** run `ab282dbf401f`, 2026-10-26 ([report](results/2026-10-26-smoke-retrieval-only/report.md)). 22/22 gates.
-- **Fixes 1–4:** run `ef5411364870`, 2026-10-27 ([report](results/2026-10-27-smoke-after-defect-fixes/report.md)). 21/22 gates: fixing the parser exposed defect 5.
-- **Fix 5:** run `50744a933fd3`, 2026-11-01 ([report](results/2026-11-01-smoke-after-auth-fix/report.md), [results.json](results/2026-11-01-smoke-after-auth-fix/results.json)). **22/22 gates under the raised floors.**
-- **Re-run (current):** run `27e096d5db28`, 2026-11-25 ([report](results/2026-11-25-smoke-current/report.md), [results.json](results/2026-11-25-smoke-current/results.json)). **22/22 gates; every score in the table below is unchanged** (the suite is deterministic).
+- **Baseline:** run `ab282dbf401f` ([report](results/2026-10-26-smoke-retrieval-only/report.md)). 22/22 gates.
+- **Fixes 1–4:** run `ef5411364870` ([report](results/2026-10-27-smoke-after-defect-fixes/report.md)). 21/22 gates: fixing the parser exposed defect 5.
+- **Fix 5:** run `50744a933fd3` ([report](results/2026-11-01-smoke-after-auth-fix/report.md), [results.json](results/2026-11-01-smoke-after-auth-fix/results.json)). **22/22 gates under the raised floors.**
+- **Re-run (current):** run `27e096d5db28` ([report](results/2026-11-25-smoke-current/report.md), [results.json](results/2026-11-25-smoke-current/results.json)). **22/22 gates; every score in the table below is unchanged** (the suite is deterministic).
 
 | Metric (n) | Baseline | Fixes 1–4 | Current |
 |---|---:|---:|---:|
@@ -192,7 +192,7 @@ Per repository (current), retrieval span recall / MRR / hit@5 is:
 
 From fixes 1–4 to now, one question changed (ft-q7): its evidence moved into the top 5. This is consistent with the graph now recording route→dependency edges for alias-based auth (37 `uses_dependency` edges on the real repo, 6 on the original code), which retrieval follows as neighbours.
 
-Latency (local, macOS arm64, 2026-11-01 run): ingest+parse+graph mean 0.15 s, p50 0.08 s, max 0.32 s (9 analyses); retrieval mean 0.018 s (81); impact mean 0.004 s (15); 0 model calls, 0 tokens, $0.
+Latency (local, macOS arm64, fix-5 run): ingest+parse+graph mean 0.15 s, p50 0.08 s, max 0.32 s (9 analyses); retrieval mean 0.018 s (81); impact mean 0.004 s (15); 0 model calls, 0 tokens, $0.
 
 **Not measured (no live model or judge run has been executed):** AI answer correctness, key-fact recall, abstention, false abstention, confidence calibration, judge correctness/faithfulness/relevancy, token usage and cost of real answering. The live path is implemented, and its failure modes (missing credentials, missing DeepEval, unsupported provider) are tested. DeepEval's real metric classes were run through the adapter with a scripted judge model, which verifies the wiring only.
 
@@ -201,12 +201,12 @@ Each fix has regression tests that failed before it (`tests/test_defect_fixes.py
 
 | # | Defect | Status |
 |---|---|---|
-| 1 | A file using syntax newer than the parser (Python 3.14 `except A, B:` in `deps.py`) was dropped entirely: lost import edges, a false `SEC-NO-AUTH-DETECTED`, missed impact | **Fixed 2026-10-27.** Recovery keeps every line number unchanged and is reported in `parse_warning`, `summary.parse`, graph gaps and `MAINT-PARSE-FAILURES`. (a) PEP 758 `except A, B:` is read as its exact equivalent `except (A, B):`. (b) Any other unparseable top-level statement is blanked while the rest of the file is analysed. A file with nothing parseable is still a parse failure. |
-| 2 | Retrieval not deterministic across re-analyses (`LIMIT` without tie-breakers) | **Fixed 2026-10-27.** Content-derived tie-breakers (path, line, `node_key`/`edge_key`) on every limited or order-sensitive query. |
-| 3 | SQLModel `table=True` through an intermediate base class classified as pydantic | **Fixed 2026-10-27.** SQLModel ancestry is tracked. |
-| 4 | `os.getenv` flagged "required at import"; line counts one too high | **Fixed 2026-10-27.** Only module-level `os.environ[...]` counts as required; a shared `count_lines` is used everywhere. |
-| — | *Regression from fix 4:* empty files produced "lines 0–0" evidence (citation validity 0.966) | **Fixed 2026-10-27**, with a regression test. |
-| 5 | `SEC-UNAUTH-MUTATION` did not recognise `get_current_active_superuser` or auth through an `Annotated` alias (`current_user: CurrentUser`, defined in another module). After fix 1 it flagged 8 protected routes and its evidence cap hid the truly unprotected `/private/users/`. | **Fixed 2026-11-01.** The parser records module-level `Name = Annotated[..., Depends(f)]` aliases and each handler's annotation names; the graph resolves them (locally or through imports) into the route's dependencies; the auth-name pattern includes `superuser`. A plain alias without `Depends` adds nothing. |
+| 1 | A file using syntax newer than the parser (Python 3.14 `except A, B:` in `deps.py`) was dropped entirely: lost import edges, a false `SEC-NO-AUTH-DETECTED`, missed impact | **Fixed.** Recovery keeps every line number unchanged and is reported in `parse_warning`, `summary.parse`, graph gaps and `MAINT-PARSE-FAILURES`. (a) PEP 758 `except A, B:` is read as its exact equivalent `except (A, B):`. (b) Any other unparseable top-level statement is blanked while the rest of the file is analysed. A file with nothing parseable is still a parse failure. |
+| 2 | Retrieval not deterministic across re-analyses (`LIMIT` without tie-breakers) | **Fixed.** Content-derived tie-breakers (path, line, `node_key`/`edge_key`) on every limited or order-sensitive query. |
+| 3 | SQLModel `table=True` through an intermediate base class classified as pydantic | **Fixed.** SQLModel ancestry is tracked. |
+| 4 | `os.getenv` flagged "required at import"; line counts one too high | **Fixed.** Only module-level `os.environ[...]` counts as required; a shared `count_lines` is used everywhere. |
+| — | *Regression from fix 4:* empty files produced "lines 0–0" evidence (citation validity 0.966) | **Fixed**, with a regression test. |
+| 5 | `SEC-UNAUTH-MUTATION` did not recognise `get_current_active_superuser` or auth through an `Annotated` alias (`current_user: CurrentUser`, defined in another module). After fix 1 it flagged 8 protected routes and its evidence cap hid the truly unprotected `/private/users/`. | **Fixed.** The parser records module-level `Name = Annotated[..., Depends(f)]` aliases and each handler's annotation names; the graph resolves them (locally or through imports) into the route's dependencies; the auth-name pattern includes `superuser`. A plain alias without `Depends` adds nothing. |
 | 6 | `from app.models import SQLModel` (re-export) in `alembic/env.py` not linked to `app/models.py` | Open |
 | 7 | Literal `os.getenv` fallback (`JWT_SECRET`) not reported as a hard-coded secret default | Open (the one remaining location miss) |
 | 8 | Retrieval is lexical: paraphrased questions miss their code ("passwords hashed" does not reach `hash_password`) | Open (product limitation) |
@@ -224,7 +224,7 @@ docker run -d --name raven-evalpg -e POSTGRES_USER=raven -e POSTGRES_PASSWORD=ra
 cd backend
 EVAL_DATABASE_URL=postgresql://raven:raven_dev_pw@127.0.0.1:55434/raven_eval python -m evals run --suite smoke --repeats 3 --out /tmp/raven-eval
 ```
-All metrics, including retrieval, should match the committed results exactly (same benchmark fingerprint and analyzer version). Runs from before 2026-10-27 varied in retrieval between repeats.
+All metrics, including retrieval, should match the committed results exactly (same benchmark fingerprint and analyzer version). Runs from before the determinism fix varied in retrieval between repeats.
 
 ## 11. Limitations of the framework
 - Small benchmark: 3 repositories, 27 questions, 1 real repository (a subset). Scores are regression signals and diagnostics for these cases, not general accuracy estimates.

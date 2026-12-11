@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Project | Raven: evidence-backed codebase onboarding |
-| Version / date | 1.0 · 2026-11-25 (written at closure from the working record; see "How this charter was made") |
+| Version | 1.1 (written at closure from the working record; see "How this charter was made") |
 | Owner | Shreya Joshi (product owner, project manager, developer, tester) |
 | Status | Closed with conditions; see [closure report](11-PROJECT-CLOSURE-REPORT.md) |
 
@@ -31,13 +31,13 @@ The success criteria for O2 are the gates in `backend/evals/thresholds/smoke.jso
 The application (API, worker, three n8n workflows, React frontend), 8 database migrations, a benchmark and evaluation harness, 519 automated tests, Docker Compose deployment with proxy, backup and monitor profiles, and the documentation set in [docs/](../README.md) including this pack.
 
 ## 5. Timeline
-No fixed deadline or up-front schedule baseline was set. The work ran sprint by sprint from 2026-10-14 to 2026-11-25 (S0–S16). See [roadmap](03-ROADMAP.md) and [milestones](04-MILESTONES.md).
+No fixed deadline or up-front schedule baseline was set. The work ran sprint by sprint (S0–S16), with audits and a hosted demo following (S17–S21). See [roadmap](03-ROADMAP.md) and [milestones](04-MILESTONES.md).
 
 ## 6. Resources, budget and constraints
 | Item | Position |
 |---|---|
 | People | One person. An AI coding assistant (Claude Code) was used as a pair programmer; scope, priorities, acceptance and review were the owner's. Commit trailers record the assistance. |
-| Budget | No paid infrastructure. Everything ran on one laptop with Docker. The LLM account has no credit, so model spend is zero. Effort in hours was not tracked. |
+| Budget | No paid infrastructure. Everything ran on one laptop with Docker. No paid model access, so model spend is zero. Effort in hours was not tracked. |
 | Constraints | GitHub public data only; one machine (macOS, arm64); no hosted environment; GitHub API rate limits (60 per hour without a token) |
 | Assumptions | Developers will paste public repositories; static analysis is useful even where it cannot prove runtime behaviour; labelled uncertainty is better than confident guesses |
 | Dependencies | GitHub API and codeload; an LLM provider (optional); n8n 2.43.4; PostgreSQL 16; Docker |
@@ -58,4 +58,4 @@ There was no client or sponsor. Communication is by documents in the repository.
 - **Risk management.** [Risk register](06-RISK-REGISTER.md), reviewed at each sprint boundary.
 
 ## 9. How this charter was made
-Raven started as a working build, not a chartered project. The charter, PRD and other management documents were written on 2026-11-25 from the working record (sprint notes, changelog, migrations, test and evaluation output). Dates before S8 are approximate where marked in [SPRINTS.md](../sprints/SPRINTS.md).
+Raven started as a working build, not a chartered project. The charter, PRD and other management documents were written from the working record (sprint notes, changelog, migrations, test and evaluation output). Dates before S8 are approximate where marked in [SPRINTS.md](../sprints/SPRINTS.md).

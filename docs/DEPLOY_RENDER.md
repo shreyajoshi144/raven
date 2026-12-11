@@ -39,5 +39,5 @@ UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 ## Checked locally
 The same image and start command ran under a 512 MB memory limit with a separate PostgreSQL: two repositories and one pull-request review completed, with sampled memory peaking near 205 MB. This is not a test on Render or Neon.
 
-## Checked on the live service (2026-12-08)
+## Checked on the live service
 At https://raven-8oqe.onrender.com: health checks, sign-up, analysis of `pallets/itsdangerous` (27 s) and `pallets/flask` (49 s), source-cited answers, one pull-request review and account deletion. AI-written answers were not available (the provider rejected the key) and email was not tested.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version / date | 1.0 · 2026-11-25 |
+| Version | 1.1 |
 | Owner | Shreya Joshi |
 | Related | [PRD](02-PRD.md) · [Risk register](06-RISK-REGISTER.md) · [Architecture](../architecture/ARCHITECTURE_AND_WORKFLOWS.md) |
 

@@ -3,13 +3,14 @@
 | | |
 |---|---|
 | Project | Raven: evidence-backed codebase onboarding |
-| Period | 2026-10-14 to 2026-11-25 (about 6 weeks, 17 sprints) |
-| Prepared by | Shreya Joshi, 2026-11-25 |
+| Scope at closure | 17 sprints (S0–S16); later work is in the update below |
+| Prepared by | Shreya Joshi |
+| Update | Work continued after closure (S17–S21): audits, understanding any file, and a free [hosted demo](https://raven-8oqe.onrender.com). Figures are the latest recorded |
 | Status | **Closed with conditions** (see §9) |
 | Related | [Charter](01-PROJECT-CHARTER.md) · [PRD](02-PRD.md) · [QA report](08-QA-REPORT.md) · [Risk register](06-RISK-REGISTER.md) |
 
 ## 1. Summary
-Raven takes a public GitHub FastAPI repository and returns an architecture map, an onboarding guide, readiness findings, change impact, a plain-language pull-request review and cited answers, with every claim pinned to a commit, a file and a line range. It was built and verified locally, measured against a hand-labelled benchmark, hardened for operation (admin console, quotas, caches, monitoring, security headers) and documented. It has not been hosted publicly, and AI answer quality has not been measured with a live model.
+Raven takes a public GitHub FastAPI repository and returns an architecture map, an onboarding guide, readiness findings, change impact, a plain-language pull-request review and cited answers, with every claim pinned to a commit, a file and a line range. It was built and verified locally, measured against a hand-labelled benchmark, hardened for operation (admin console, quotas, caches, monitoring, security headers) and documented. It was not hosted publicly at closure (a free demo followed in December), and AI answer quality has not been measured with a live model.
 
 ## 2. Objectives against results
 | Objective | Result | Evidence |
@@ -27,10 +28,10 @@ Raven takes a public GitHub FastAPI repository and returns an architecture map, 
 **Added during delivery (not in the first MVP):** commit-aware and incremental analysis, architecture drift, pull-request review, admin console, quotas, caches, monitoring, the architecture-first Map. Each was added after the previous milestone was verified, and each is traced to a requirement.
 
 ## 4. Schedule
-There was no up-front schedule baseline, so variance cannot be reported. Actual: MVP in the first week (S0, approximate dates), verification and evaluation in the second, productisation and the intelligence upgrade by 2026-11-03, launch preparation to 2026-11-07, documentation and usability fixes 2026-11-23 to 2026-11-25. See [milestones](04-MILESTONES.md). The one forward plan ([UPGRADE_PLAN](../sprints/UPGRADE_PLAN.md)) was delivered in two days.
+There was no up-front schedule baseline, so variance cannot be reported. Actual: MVP first (S0), then verification and evaluation, productisation and the intelligence upgrade, launch preparation, and finally documentation and usability fixes. See [milestones](04-MILESTONES.md). The one forward plan ([UPGRADE_PLAN](../sprints/UPGRADE_PLAN.md)) was delivered quickly, in two sprints.
 
 ## 5. Resources and cost
-One person with an AI coding assistant. No paid infrastructure; everything ran on one laptop. Effort in hours was not tracked. LLM spend is zero (the account has no credit); the platform can price token use once list prices are configured.
+One person with an AI coding assistant. No paid infrastructure; everything ran on one laptop. Effort in hours was not tracked. LLM spend is zero (no paid model access); the platform can price token use once list prices are configured.
 
 ## 6. Quality
 | Measure | Result |
@@ -79,4 +80,4 @@ The project is **closed with conditions**: B-01 is the Must item that remains op
 Start with [backlog](05-PRODUCT-BACKLOG.md) items B-02 (push and read the CI run), B-01 (fund the LLM account, ask one question, run the judge), B-03 (recreate the local stack from the built image), then B-04, B-05 and B-09. Operations are described in [ADMIN_AND_OPERATIONS](../ADMIN_AND_OPERATIONS.md); configuration in [CONFIGURATION](../CONFIGURATION.md).
 
 ## 12. Sign-off
-Prepared and accepted by: Shreya Joshi (owner), 2026-11-25. There is no separate sponsor or client.
+Prepared and accepted by: Shreya Joshi (owner). There is no separate sponsor or client.

@@ -1,6 +1,6 @@
 # Testing — what ran, and what did not
 
-> **This is the chronological log of the early passes (2026-10 to 2026-11-01); its test counts are historical.** The current results are in the [QA report](project/08-QA-REPORT.md) and the [testing log](testing/TESTING_LOG.md). Pre-redesign screen names ("Atlas") in the raw output below were later renamed "Map".
+> **This is the chronological log of the early passes (the first passes of the project); its test counts are historical.** The current results are in the [QA report](project/08-QA-REPORT.md) and the [testing log](testing/TESTING_LOG.md). Pre-redesign screen names ("Atlas") in the raw output below were later renamed "Map".
 
 All numbers below are from actual runs in the build environment (Python 3.12, PostgreSQL 16.15, Node 24, headless Chromium via Playwright).
 
@@ -45,7 +45,7 @@ docker compose up -d --build                                  → migrate exited
 New: `test_ui_contracts.py` (19), `test_workflows.py` (7), one `.env.example` check in `test_config.py`, `frontend/tests/insights.test.mjs` (9).
 Live stack: all three workflows imported and active in real n8n 2.43.4, unauthenticated webhook POSTs → 401; `fastapi/full-stack-fastapi-template` analysed to READY via n8n (711 nodes, 1603 edges, 23 routes; docs PARTIAL without an LLM key); readiness, impact (parent and a 60-commit range: 58 files, 14 dependent modules, 23 routes, 9 tests), and Q&A (retrieval-only) via the API and the built-in Chromium browser, including filters, evidence → source-line links, an unknown-ref error and 375 px layout.
 
-## 5. AI evaluation framework pass (2026-10-26; macOS, Python 3.12, PostgreSQL 16 in Docker)
+## 5. AI evaluation framework pass (macOS, Python 3.12, PostgreSQL 16 in Docker)
 ```
 cd backend && TEST_DATABASE_URL=… python -m pytest -q          → 373 passed, 1 skipped (the DeepEval-only test)
 .venv-eval/bin/python -m pytest -q   (DeepEval 4.3.1 installed) → 374 passed
@@ -64,7 +64,7 @@ Checked by running the CLI:
 
 **Not run:** `--sut live` and the DeepEval judge against real models (no API keys); GitHub Actions.
 
-## 6. Defect-fix pass (2026-10-27; same environment)
+## 6. Defect-fix pass (same environment)
 ```
 pytest -q tests/test_defect_fixes.py tests/test_retrieval_determinism.py   before fixes: 9 failed (+1 guard passed); determinism test failed 3/3 runs
                                                                             after fixes: 11 passed
@@ -78,7 +78,7 @@ python -m evals run --suite smoke --repeats 3                    → run ef54113
 ```
 A regression introduced by the line-count fix (empty files yielding evidence for lines 0–0, citation validity 0.966) was caught by the evaluation and fixed, with a test. Live-model and judge evaluation: still not run.
 
-## 7. SEC-UNAUTH-MUTATION fix (2026-11-01; same environment)
+## 7. SEC-UNAUTH-MUTATION fix (same environment)
 ```
 pytest -q tests/test_defect_fixes.py -k "auth or alias"          before fix: 1 failed (alias dependency missing), 1 guard passed; after: 2 passed
 cd backend && TEST_DATABASE_URL=… python -m pytest -q          → 387 passed, 1 skipped (DeepEval-only test)
@@ -91,7 +91,7 @@ python -m evals run --suite smoke --repeats 3                    → run 50744a9
 ```
 Live-model and judge evaluation: still not run.
 
-## 8. Public sign-up, React frontend and deploy profiles (2026-11-01)
+## 8. Public sign-up, React frontend and deploy profiles
 ```
 cd backend && TEST_DATABASE_URL=… python -m pytest -q          → 403 passed, 1 skipped (includes alembic check + downgrade/upgrade with migration 0003)
 cd web && npm test                                               → 5 passed;  npm run build → OK (233 kB JS, 29 kB CSS)
@@ -101,7 +101,7 @@ infra: caddy validate OK; backup + restore verified; monitor alert logic verifie
 ```
 Not run: real SMTP delivery, a real certificate/domain, the verification and reset links end to end in the browser (covered by API tests; the pages were checked only for the invalid-link and generic-response cases), native Linux, load.
 
-## 9. AI hardening pass (2026-11-01)
+## 9. AI hardening pass
 ```
 cd backend && TEST_DATABASE_URL=… python -m pytest -q          → 428 passed, 1 skipped (+25 new: fallback/provider, embeddings, versioning, injection)
 python -m evals run --suite smoke --repeats 3                    → 22/22 gates, no unstable outputs (retrieval unchanged when embeddings are unset)

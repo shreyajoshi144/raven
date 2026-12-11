@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| Version / date | 1.0 · 2026-11-25 |
+| Version | 1.1 |
 | Owner | Shreya Joshi |
 | Related | [QA report](08-QA-REPORT.md) · [Backlog](05-PRODUCT-BACKLOG.md) · [Decision log](07-DECISION-LOG.md) |
 
-**Scales.** Likelihood and impact: Low (L), Medium (M), High (H). Score: L=1, M=2, H=3 multiplied. **Status:** *Occurred* means the risk became real and was handled; *Mitigated* means controls exist and are tested; *Accepted* means it is known and left; *Open* needs action. Scores are the owner's judgement at 2026-11-25.
+**Scales.** Likelihood and impact: Low (L), Medium (M), High (H). Score: L=1, M=2, H=3 multiplied. **Status:** *Occurred* means the risk became real and was handled; *Mitigated* means controls exist and are tested; *Accepted* means it is known and left; *Open* needs action. Scores are the owner's judgement.
 
 | ID | Risk | L | I | Score | Response | Status | Evidence |
 |---|---|:-:|:-:|:-:|---|---|---|
-| R-01 | The LLM provider is unavailable or out of credit | H | M | 6 | Fallback model support; retrieval-only answers with source locations; quota errors mapped to a clear code | **Occurred**, handled | The OpenAI account ran out of credit and Raven fell back as designed; `test_llm_errors`, `test_llm_fallback` |
+| R-01 | The LLM provider is unavailable, out of credit or rejects the key | H | M | 6 | Fallback model support; retrieval-only answers with source locations; quota errors mapped to a clear code | **Occurred**, handled | The OpenAI account ran out of credit and Raven fell back as designed; `test_llm_errors`, `test_llm_fallback` |
 | R-02 | AI answers are wrong or invented | M | H | 6 | Output schema-validated; citations must overlap supplied evidence; confidence is a rule over evidence; claims beyond the code shown as inferred | Mitigated; residual **open** | Tests with fakes; quality with a live model not measured (B-01) |
 | R-03 | Prompt injection through repository text | M | H | 6 | Repository text delimited as data, no tools for the model, schema validation, injection suite | Mitigated | `test_injection`; the suite is a regression check, not a guarantee |
 | R-04 | Static analysis misses dynamic behaviour | H | M | 6 | Edges labelled verified, inferred or unresolved; a fixed "not assessed" list | Accepted | [LIMITATIONS](../LIMITATIONS.md) |
@@ -21,7 +21,7 @@
 | R-09 | One-person delivery: knowledge and availability | H | M | 6 | Documentation, tests, generated workflows, decision log | Accepted | This pack |
 | R-10 | Scope creep and feature sprawl | M | M | 4 | PRD non-goals; recorded cuts | Mitigated | [PRD §6](02-PRD.md#6-what-was-cut-and-why) |
 | R-11 | Documents contradict each other or the product | H | M | 6 | `scripts/check_docs.py` checks links, naming and key numbers; one source per fact | Mitigated | Check runs locally and in CI |
-| R-12 | Environment failures: full disk, Docker stopped, PyPI unreachable | H | M | 6 | Backups before migrations; volumes never reset; layered image as a temporary workaround; from-scratch build later verified | **Occurred**, handled; residual open | Host disk filled during the redesign redeploy (S12) and PyPI timed out inside Docker; from-scratch build passed 2026-11-25 (B-03) |
+| R-12 | Environment failures: full disk, Docker stopped, PyPI unreachable | H | M | 6 | Backups before migrations; volumes never reset; layered image as a temporary workaround; from-scratch build later verified | **Occurred**, handled; residual open | Host disk filled during the redesign redeploy (S12) and PyPI timed out inside Docker; from-scratch build later passed (B-03) |
 | R-13 | Data loss during migrations | L | H | 3 | Dump before each migration; additive migrations with downgrades | Mitigated | Dumps taken before `0005`, `0007`, `0008`; `test_recovery_migrations` |
 | R-14 | False alarms in pull-request review destroy trust | H | M | 6 | Review priority rewritten in plain words; removed tests and unused removals no longer "high"; proven or guess labels; "reads structure, not logic" note | **Occurred**, handled; residual | Review on a real repository disagreed with another reviewer; DEF-15, DEF-16 |
 | R-15 | First-time users cannot understand the product | H | H | 9 | Architecture-first Map, plain-language review page, first-use guidance | **Occurred**, partly handled; **open** | Review feedback (S15); no usability test (B-09) |

@@ -15,7 +15,7 @@ flowchart TB
   L1 --> L2 --> L3 --> L4 --> L5
 ```
 
-## Latest results (2026-11-25)
+## Latest results (latest recorded)
 The full report, with defects, exit criteria and sign-off, is the [QA report](../project/08-QA-REPORT.md). Summary:
 
 | Layer | Command | Result |
@@ -28,12 +28,12 @@ The full report, with defects, exit criteria and sign-off, is the [QA report](..
 | Benchmark | `python -m evals run --suite smoke` | ✅ run `27e096d5db28`: **22/22 gates** |
 | Docker image | `docker build -f infra/Dockerfile .` | ✅ built from scratch (exit 0) |
 | Local stack | `docker compose up -d` | ✅ api, worker, postgres, n8n healthy; migrations at head (0008) |
-| Browser checks | Map (3 levels), pull-request review, sign-in, landing, admin Monitoring | ✅ observed 2026-11-24/25 (manual) |
-| GitHub Actions | first run on the public repository | ❌ backend job failed at lint (fixed `1021a57`); green run not yet recorded |
-| AI answer quality, live LLM, judge | `--sut live` | ⬜ **not run** (LLM account has no credit) |
+| Browser checks | Map (3 levels), pull-request review, sign-in, landing, admin Monitoring | ✅ observed (manual) |
+| GitHub Actions | lint, tests, evaluation gate | ✅ first run failed at lint (fixed `1021a57`); later pushes passed |
+| AI answer quality, live LLM, judge | `--sut live` | ⬜ **not run** (no working LLM key yet) |
 | Real SMTP, public HTTPS deployment, load | — | ⬜ not run |
 
-Earlier full-stack Playwright run (2026-11-01, before the redesign): 📄 not re-run.
+Earlier full-stack Playwright run (before the redesign): 📄 not re-run.
 
 ## Backend test map (519 + 1 opt-in)
 | Area | Files (tests) | What is proven |
@@ -44,7 +44,7 @@ Earlier full-stack Playwright run (2026-11-01, before the redesign): 📄 not re
 | Retrieval and Q&A | `test_chat` (17), `test_qa_confidence` (2), `test_retrieval_determinism` (2) | citation validation, abstention, LLM failure → retrieval-only, identical ranked evidence |
 | Change impact | `test_impact` (24) | hostile refs rejected before any GitHub call, isolation, rate limit |
 | API contracts | `test_ui_contracts` (19), `test_lifecycle` (15), `test_github_llm` (17) | fields the UI reads, ownership on every route, retries, provider errors |
-| AI layer (2026-11-01) | `test_llm_fallback` (12), `test_embeddings_retrieval` (6), `test_injection` (7) | fallback on availability errors only, second provider, model + prompt version stored, semantic retrieval incl. failure degrading to lexical and determinism, injection defences and scoring |
+| AI layer | `test_llm_fallback` (12), `test_embeddings_retrieval` (6), `test_injection` (7) | fallback on availability errors only, second provider, model + prompt version stored, semantic retrieval incl. failure degrading to lexical and determinism, injection defences and scoring |
 | Security and accounts | `test_security_api` (18), `test_accounts` (15), `test_config` (16) | Argon2id, CSRF, CSP, rate limits, verification, reset, TOTP RFC vector, production config refusal |
 | Operations | `test_recovery_migrations` (9), `test_workflows` (7) | lease expiry, crash recovery, `alembic check`, downgrade/upgrade, workflow graph |
 | Upgrade sprints (S8–S10) | `test_sprint1` (9), `test_architecture` (8), `test_pr_review` (8), `test_evals_pr` (3) | commit-aware answers, incremental indexing, tenant isolation, drift findings, PR review |
@@ -55,7 +55,7 @@ Earlier full-stack Playwright run (2026-11-01, before the redesign): 📄 not re
 | Map and review verdict (S15) | `test_map_and_review` (7) | area classification, grouping, map endpoint, owner-only, verdict levels |
 | Evaluation harness | `test_evals_units` (24), `test_evals_smoke` (3), `test_evals_deepeval` (1, opt-in) | metric maths, stale-label detection, judge retry/timeout, floors |
 
-## Full-stack browser run (✅ 2026-11-01)
+## Full-stack browser run (✅ earlier pass, before the redesign)
 ```mermaid
 flowchart LR
   A[Register] --> B[Analyze real repo] --> C[Map: 84 nodes] --> D[Open source line]
